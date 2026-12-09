@@ -1,0 +1,19 @@
+schema: 1
+source: {file: profile/master-resume.md, sha: 7879df813ca93e386e67e4e2437b3d8005e22c2e}
+roles:
+- id: acme
+  company: Acme
+  title: Implementation Engineer
+  dates: Jan 2024 – Present
+  facts:
+  - {id: acme-migrated-150, from: tsenta, text: Migrated 150 customer accounts to a new billing system., alt: [], lanes: [A, C], keywords: [], numbers: ['150'], status: confirmed, keep: true}
+  - {id: acme-trained-support, from: tsenta, text: Trained support on the new flow., alt: [], lanes: [A], keywords: [], numbers: [], status: confirmed, keep: false}
+  details: []
+- id: oldco
+  company: Oldco
+  title: Analyst
+  dates: Jan 2020 – Dec 2023
+  facts:
+  - {id: oldco-built-power-bi, from: tsenta, text: Built Power BI dashboards for 12 regional managers and kept every one of them current each week with new data from the finance team and the field sales team across all regions., alt: [], lanes: [E], keywords: [Power BI], numbers: ['12'], status: confirmed, keep: false}
+  details: []
+retired_ids: []

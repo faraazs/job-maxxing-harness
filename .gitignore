@@ -1,0 +1,13 @@
+# Tailoring scratch folders and files the watcher writes
+applications/_*/
+applications/watcher/
+# Python
+__pycache__/
+*.pyc
+# Secrets and local settings: never commit these
+.env*
+*.local.json
+secrets/
+# Editors and OS
+.DS_Store
+.board/

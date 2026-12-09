@@ -1,0 +1,21 @@
+{
+ "free": {
+  "used": 24,
+  "limit": 0,
+  "remaining": 0
+ },
+ "monthly": {
+  "used": 0,
+  "limit": 600,
+  "remaining": 600,
+  "cycleStart": "2026-11-22T04:18:38.859Z",
+  "cycleEnd": "2026-12-22T04:18:38.859Z"
+ },
+ "pack": {
+  "used": 0,
+  "lifetime": 0,
+  "remaining": 0
+ },
+ "total": 600,
+ "isAdminBypass": false
+}

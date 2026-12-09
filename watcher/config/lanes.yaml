@@ -1,0 +1,41 @@
+# Role lanes: which job titles you want, grouped into lanes A to F. Each lane has its own base résumé
+# (resumes/base/<lane>-*.yaml) and cover-letter angle. A posting's title is matched against the patterns in order;
+# the first match wins. The setup skill rewrites this file from the titles you give it.
+#   A Professional services / implementation   B Solutions / sales engineering   C GTM engineering
+#   D AI builder (forward deployed, applied AI)   E Analytics engineering   F Technical product management
+# Remove a lane you don't want by deleting its entries; keep the letters, since the résumé files use them.
+exclude: \b(intern|internship|co-?op|new grad|apprentice|wire harness|wiring harness|cable harness|electrical harness|harness design|test harness)\b
+skip: support engineer|customer experience engineer|onboarding specialist|test automation|automation test|industrial automation|qa automation
+# A people manager of the team ("Manager, Professional Services", "Sr. Manager - CS Engineering") is left out.
+# Titles that end in Manager (Implementation Manager, Technical Account Manager) keep their lanes.
+people_manager: ^(?:\([^)]*\)\s*)?(?:(?:senior|sr\.?)\s+)?manager\s*(?:,|-|–|—|\||of\b)
+harness_hardware: \b(wire|wiring|cable|electrical|mechanical|aerospace|automotive|avionics|vehicle)\b
+harness_hardware_words: manufactur|technician|design engineer|supply|quality|designer|inspector|ewis|connector
+harness_needs: agent|\bai\b|llm|software|platform|product|founding|runtime|optimization|model|eval
+ai_text: \b(llms?|large language models?|generative ai|genai|foundation models?|ai agents?)\b
+ai_text_min_hits: 3
+lanes:
+- lane: D
+  name: harness
+  pattern: \bharness\b
+- lane: D
+  name: fde
+  pattern: forward[- ]deployed\s+(?:\w+\s+){0,2}(?:engineer|architect|strategist|lead)|deployment strategist|\bdeployed engineer
+- lane: C
+  name: gtm
+  pattern: \bgtm\b.*(engineer|systems|automation|developer|architect)|go[- ]to[- ]market (engineer|systems|automation)|growth engineer|\brev ?ops\b.*engineer|revenue operations engineer|revenue (systems )?engineer|(?<!technical )marketing (ops |operations )?engineer|growth automation|marketing automation engineer|(?<!pre-)(?<!pre)(?<!pre )sales (systems|automation) engineer|business systems engineer
+- lane: E
+  name: analytics
+  pattern: analytics engineer|\bbi engineer|business intelligence engineer|operations analyst
+- lane: D
+  name: applied_ai
+  pattern: applied ai|\bai engineer|\bai/ml engineer|\bllm engineer|\bai agent|agent(ic)? engineer|\bagents? (platform|infrastructure) engineer|generative ai engineer|genai engineer|gen ai engineer|ai (product|solutions|automation|application|applications|software|platform|systems|research) engineer|ai deployment engineer|\bevals? engineer|ai implementation
+- lane: F
+  name: tpm
+  pattern: (technical|platform|data|\bai\b|api|developer|infrastructure|ml|machine learning|integrations?|technical) product manager|product manager[ ,\-–(]+.*(technical|platform|data|\bai\b|api|developer|infrastructure|integrations?|ml\b|machine learning)|\btechnical product owner|product operations (manager|lead|analyst|specialist)|\bproduct ops (manager|lead)
+- lane: A
+  name: ps_impl
+  pattern: professional services|implementation (engineer|consultant|specialist|manager|lead|architect)|(?<!systems )(?<!system )(?<!mission )(?<!software )(?<!vehicle )(?<!hardware )(?<!test )(?<!payload )(?<!flight )(?<!avionics )(?<!electrical )(?<!satellite )integration(s)? engineer|onboarding engineer|technical implementation|solutions implementation|customer implementation|deployment engineer|technical consultant|services engineer|technical account manager|customer success engineer|customer engineer
+- lane: B
+  name: solutions
+  pattern: solutions? engineer|sales engineer|solutions? architect|pre-?sales|solutions consultant

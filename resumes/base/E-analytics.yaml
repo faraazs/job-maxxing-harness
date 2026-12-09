@@ -1,0 +1,45 @@
+meta:
+  mode: base
+  lane: E
+  work_mode: remote
+location_line: Denver, CO
+experience:
+- company: Fernhill Software
+  title: Senior Implementation Engineer
+  dates: Mar 2023 – Present
+  bullets:
+  - Built Looker dashboards that show each customer's onboarding status to the account team.
+  - Built data migration scripts in Python and SQL that moved customers off spreadsheets and legacy HR systems.
+  - text: Cut average go-live time from 11 weeks to 7.
+    keep: true
+- company: Tidewater Labs
+  title: Implementation Engineer
+  dates: Jun 2020 – Feb 2023
+  bullets:
+  - Wrote SQL validation queries that compared invoice totals before and after each migration.
+  - Migrated 140 customer accounts from a legacy invoicing system with zero billing errors at cutover.
+- company: Bramble Analytics
+  title: Data Analyst
+  dates: Aug 2018 – May 2020
+  bullets:
+  - text: Modeled order data in dbt and PostgreSQL.
+    keep: true
+  - Built weekly sales and retention reports for 12 regional managers in Looker.
+  - Automated a monthly forecast that used to take two days by hand.
+skills:
+- label: Data
+  items:
+  - SQL
+  - dbt
+  - PostgreSQL
+  - Looker
+  - Python
+- label: Integrations
+  items:
+  - REST APIs
+  - Salesforce
+  - NetSuite
+education:
+- school: University of Colorado Boulder
+  degree: B.S. Information Science
+  dates: Aug 2014 – May 2018

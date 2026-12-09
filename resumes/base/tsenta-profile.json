@@ -1,0 +1,164 @@
+{
+  "projects": [],
+  "education": [
+    {
+      "major": "Information Science",
+      "degree": "Bachelor's Degree",
+      "endDate": "2018-05",
+      "startDate": "2014-08",
+      "university": "University of Colorado Boulder",
+      "isCurrentlyEnrolled": false
+    }
+  ],
+  "resumeStyles": {
+    "preset": "jake",
+    "textAlign": "justify",
+    "fontFamily": "Times New Roman, serif",
+    "baseFontSize": 12,
+    "fitToOnePage": true
+  },
+  "certifications": [],
+  "hiddenSections": [],
+  "workExperience": [
+    {
+      "id": "role-1",
+      "role": "Senior Implementation Engineer",
+      "company": "Fernhill Software",
+      "endDate": "",
+      "location": "Denver, CO",
+      "startDate": "2023-03",
+      "achievements": [],
+      "technologies": [],
+      "isCurrentRole": true,
+      "responsibilities": [
+        "Led onboarding for 35 mid-market customers on a payroll and scheduling platform. Built data migration scripts in Python and SQL that moved customers off spreadsheets and legacy HR systems. Cut average go-live time from 11 weeks to 7."
+      ]
+    },
+    {
+      "id": "role-2",
+      "role": "Implementation Engineer",
+      "company": "Tidewater Labs",
+      "endDate": "2023-02",
+      "location": "Denver, CO",
+      "startDate": "2020-06",
+      "achievements": [],
+      "technologies": [],
+      "isCurrentRole": false,
+      "responsibilities": [
+        "Implemented a billing platform for 60 SaaS customers. Migrated 140 customer accounts from a legacy invoicing system with zero billing errors at cutover. Built integrations with Salesforce and NetSuite through REST APIs and webhooks."
+      ]
+    },
+    {
+      "id": "role-3",
+      "role": "Data Analyst",
+      "company": "Bramble Analytics",
+      "endDate": "2020-05",
+      "location": "Denver, CO",
+      "startDate": "2018-08",
+      "achievements": [],
+      "technologies": [],
+      "isCurrentRole": false,
+      "responsibilities": [
+        "Built weekly sales and retention reports for 12 regional managers in Looker. Modeled order data in dbt and PostgreSQL. Automated a monthly forecast that used to take two days by hand."
+      ]
+    }
+  ],
+  "backgroundCheck": {
+    "hasGovernmentTies": false,
+    "hasGovernmentClearance": false,
+    "hasWorkedForCompanyBefore": false
+  },
+  "skillCategories": [
+    {
+      "id": "cat-0",
+      "name": "Languages",
+      "order": 0,
+      "skills": [
+        "SQL",
+        "Python"
+      ]
+    },
+    {
+      "id": "cat-1",
+      "name": "Data",
+      "order": 1,
+      "skills": [
+        "dbt",
+        "PostgreSQL",
+        "Looker"
+      ]
+    },
+    {
+      "id": "cat-2",
+      "name": "Integrations",
+      "order": 2,
+      "skills": [
+        "REST APIs",
+        "Salesforce",
+        "NetSuite",
+        "Zapier"
+      ]
+    },
+    {
+      "id": "cat-3",
+      "name": "Identity",
+      "order": 3,
+      "skills": [
+        "SSO",
+        "SAML",
+        "Okta"
+      ]
+    }
+  ],
+  "workPreferences": {
+    "canRelocate": true,
+    "canWorkInPerson": false,
+    "hasAccommodations": false,
+    "hasTransportation": true,
+    "canStartImmediately": false,
+    "noticePeriodDays": 14,
+    "expectedAnnualSalary": "",
+    "expectedHourlySalary": "",
+    "howDidYouHearAboutRole": "Company website"
+  },
+  "hiddenHeaderLinks": [],
+  "workAuthorization": {
+    "visaType": "US Citizen",
+    "optStatus": null,
+    "needsSponsorship": false,
+    "isAuthorizedToWork": true
+  },
+  "resumeSectionOrder": [
+    "summary",
+    "workExperience",
+    "skills",
+    "education",
+    "projects",
+    "certifications"
+  ],
+  "personalInformation": {
+    "city": "Denver",
+    "email": "jordan.rivera@example.com",
+    "phone": "555-0100",
+    "state": "CO",
+    "address": "",
+    "country": "United States",
+    "summary": "",
+    "website": "",
+    "zipCode": "80202",
+    "isOver18": true,
+    "lastName": "Rivera",
+    "firstName": "Jordan",
+    "githubUrl": "",
+    "dateOfBirth": "",
+    "linkedinUrl": "linkedin.com/in/example"
+  },
+  "diversityEquityInclusion": {
+    "gender": "",
+    "ethnicity": "",
+    "isVeteran": false,
+    "hasDisability": false,
+    "isTransgender": false,
+    "sexualOrientation": ""
+  }
+}

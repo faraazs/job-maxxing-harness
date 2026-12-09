@@ -1,0 +1,106 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/kestrel/jobs/5450798008",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 4561124008,
+   "location": {
+    "name": "Sydney, Australia"
+   },
+   "metadata": [
+    {
+     "id": 4036944008,
+     "name": "Location Type",
+     "value": "On-Site",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 5450798008,
+   "updated_at": "2026-11-02T19:45:18-05:00",
+   "requisition_id": "REQ-26-0556-01",
+   "title": "Applied AI Architect",
+   "company_name": "Kestrel",
+   "first_published": "2026-11-02T04:33:31-05:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/kestrel/jobs/5424310008",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 4548228008,
+   "location": {
+    "name": "Mumbai, India"
+   },
+   "metadata": [
+    {
+     "id": 4036944008,
+     "name": "Location Type",
+     "value": "On-Site",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 5424310008,
+   "updated_at": "2026-09-21T03:22:45-04:00",
+   "requisition_id": "267512",
+   "title": "Applied AI Architect",
+   "company_name": "Kestrel",
+   "first_published": "2026-09-21T03:22:45-04:00",
+   "language": "en",
+   "application_deadline": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/kestrel/jobs/5427309008",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 4549813008,
+   "location": {
+    "name": "Singapore"
+   },
+   "metadata": [
+    {
+     "id": 4036944008,
+     "name": "Location Type",
+     "value": "On-Site",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 5427309008,
+   "updated_at": "2026-09-24T09:45:15-04:00",
+   "requisition_id": "267576",
+   "title": "APAC Recruiting Coordinator",
+   "company_name": "Kestrel",
+   "first_published": "2026-09-24T09:37:52-04:00",
+   "language": "en",
+   "application_deadline": null
+  }
+ ],
+ "meta": {
+  "total": 3
+ }
+}

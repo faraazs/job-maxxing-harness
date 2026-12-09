@@ -1,0 +1,39 @@
+{
+ "coverage": {
+  "line": "<redacted>",
+  "complete": false,
+  "total": 0,
+  "searched": [
+   "job link"
+  ],
+  "notSearched": [
+   "company name",
+   "job title",
+   "posting text",
+   "emails about it"
+  ],
+  "gaps": [
+   {
+    "kind": "fields",
+    "notSearched": [
+     "company name",
+     "job title",
+     "posting text",
+     "emails about it"
+    ]
+   }
+  ]
+ },
+ "applications": [],
+ "pagination": {
+  "page": 1,
+  "limit": 5,
+  "total": 0,
+  "totalPages": 1
+ },
+ "search": {
+  "postingTextAfter": null,
+  "postingTextSkipped": false
+ },
+ "summary": "none match this search or filter"
+}

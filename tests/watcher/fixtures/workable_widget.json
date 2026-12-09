@@ -1,0 +1,11 @@
+{"name": "Acme Logistics", "description": null, "jobs": [
+ {"title": "Implementation Engineer", "shortcode": "AB12CD34EF", "code": "", "employment_type": "Full-time", "telecommuting": true,
+  "department": "Services", "url": "https://apply.workable.com/j/AB12CD34EF", "shortlink": "https://apply.workable.com/j/AB12CD34EF",
+  "application_url": "https://apply.workable.com/j/AB12CD34EF/apply", "published_on": "2026-11-25", "created_at": "2026-11-24",
+  "country": "United States", "city": "Austin", "state": "Texas",
+  "locations": [{"country": "United States", "countryCode": "US", "city": "Austin", "region": "Texas", "hidden": false}],
+  "description": "<p>Own customer go-lives. Salary $120,000 - $140,000.</p>"},
+ {"title": "Solutions Engineer", "shortcode": "ZZ99", "telecommuting": false, "published_on": "2026-11-26",
+  "country": "United States", "city": "Chicago", "state": "Illinois", "locations": []},
+ {"title": "No code", "telecommuting": false}
+]}

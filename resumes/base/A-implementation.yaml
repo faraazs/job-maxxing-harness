@@ -1,0 +1,54 @@
+meta:
+  mode: base
+  lane: A
+  work_mode: remote
+location_line: Denver, CO
+experience:
+- company: Fernhill Software
+  title: Senior Implementation Engineer
+  dates: Mar 2023 – Present
+  bullets:
+  - Led onboarding for 35 mid-market customers on a payroll and scheduling platform.
+  - Built data migration scripts in Python and SQL that moved customers off spreadsheets and legacy HR systems.
+  - text: Cut average go-live time from 11 weeks to 7.
+    keep: true
+  - Built SSO for customers with Okta and Azure AD using SAML.
+  - Trained 4 new implementation engineers and wrote the team's runbook.
+- company: Tidewater Labs
+  title: Implementation Engineer
+  dates: Jun 2020 – Feb 2023
+  bullets:
+  - Implemented a billing platform for 60 SaaS customers.
+  - Migrated 140 customer accounts from a legacy invoicing system with zero billing errors at cutover.
+  - Built integrations with Salesforce and NetSuite through REST APIs and webhooks.
+- company: Bramble Analytics
+  title: Data Analyst
+  dates: Aug 2018 – May 2020
+  bullets:
+  - Built weekly sales and retention reports for 12 regional managers in Looker.
+  - text: Modeled order data in dbt and PostgreSQL.
+    keep: true
+skills:
+- label: Implementation
+  items:
+  - Data migration
+  - REST APIs
+  - webhooks
+  - SSO
+  - SAML
+  - Okta
+- label: Data
+  items:
+  - SQL
+  - Python
+  - PostgreSQL
+  - Looker
+- label: Systems
+  items:
+  - Salesforce
+  - NetSuite
+  - Zapier
+education:
+- school: University of Colorado Boulder
+  degree: B.S. Information Science
+  dates: Aug 2014 – May 2018

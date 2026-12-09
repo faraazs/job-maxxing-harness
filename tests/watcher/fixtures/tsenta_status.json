@@ -1,0 +1,38 @@
+{
+ "found": true,
+ "applicationId": "applicationId_1",
+ "url": "https://example.invalid/x",
+ "status": "COMPLETED",
+ "jobStatus": "COMPLETED",
+ "errorCode": null,
+ "companyName": "<redacted>",
+ "jobTitle": null,
+ "useOptimizedResume": true,
+ "useCoverLetter": true,
+ "coverLetterMode": "<redacted>",
+ "coverLetter": "<redacted>",
+ "isOptimized": true,
+ "executionTarget": "<redacted>",
+ "jobId": "jobId_2",
+ "listingId": null,
+ "createdAt": "<redacted>",
+ "updatedAt": "<redacted>",
+ "submittedWith": {
+  "email": "<redacted>"
+ },
+ "statusMessage": null,
+ "canReapply": false,
+ "reappliedApplicationId": null,
+ "needsAction": false,
+ "isTerminal": true,
+ "isRefunded": false,
+ "suggestedNextTool": null,
+ "resume": {
+  "ready": true,
+  "include": [
+   "<redacted>",
+   "<redacted>"
+  ]
+ },
+ "statusLabel": "sent"
+}

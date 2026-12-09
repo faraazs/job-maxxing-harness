@@ -1,0 +1,179 @@
+{
+ "jobs": [
+  {
+   "id": "1fd48034-f648-49ec-9a80-de7743be227f",
+   "title": "Sales Director, Buy-side",
+   "department": "Sales",
+   "team": "Sales",
+   "employmentType": "FullTime",
+   "location": "New York",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-11-05T21:39:13.501+00:00",
+   "isListed": true,
+   "isRemote": null,
+   "workplaceType": null,
+   "address": {
+    "postalAddress": {
+     "addressRegion": "New York",
+     "addressCountry": "USA",
+     "addressLocality": "New York City"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/9fin/1fd48034-f648-49ec-9a80-de7743be227f",
+   "applyUrl": "https://jobs.ashbyhq.com/9fin/1fd48034-f648-49ec-9a80-de7743be227f/application",
+   "descriptionPlain": "About 9fin\n\n9fin is the AI platform powering global debt markets \u2014 the world\u2019s largest asset class at over $145 trillion.\n\nDebt markets are vast, global, and mission-critical, yet still run on fragmented data, PDFs, and manual workflows. 9fin replaces this broken infrastructure with a single platform that centralises proprietary credit data, deep analysis, and high-value workflows across global markets.\n\nToday, 9fin powers teams at 300+ blue-chip institutions worldwide, including global banks, asset managers, private equity firms, law firms, and advisors. The business is scaling at exceptional speed, with rapid expansion in the US and best-in-class retention driven by deep workflow adoption.\n\nWe\u2019re at a defining inflection point. With proven product-market fit and strong, global market pull, 9fin is accelerating toward becoming the category-defining platform for debt markets worldwide.\n\n\n\n\nABOUT THE ROLE\n\nWe're looking for a Sales Director to lead our buy side sales organization in the US. The buy side is the heart of our client base: hedge funds, asset managers, private credit and direct lending funds, CLO managers, insurers and other institutional credit investors, all of whom depend on fast, accurate credit intelligence to find and manage opportunities. New business, retention and expansion across this segment drive growth in our largest and fastest-growing market, from larger Tier 1 accounts to the broad base of Tier 2 and Tier 3 clients.\n\nThis is a new-business leadershi",
+   "compensation": {
+    "compensationTierSummary": "$190K \u2013 $226K \u2022 Offers Equity \u2022 Offers Bonus",
+    "scrapeableCompensationSalarySummary": "$190K - $226K",
+    "compensationTiers": [
+     {
+      "id": "d15e4001-db07-4be3-9e68-02a581676cd9",
+      "tierSummary": "$190K \u2013 $226K \u2022 Offers Equity \u2022 Offers Bonus",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "a2bc4d80-d3df-45bb-b86c-d02a0e94d048",
+        "summary": "$190K \u2013 $226K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 190000,
+        "maxValue": 226000
+       },
+       {
+        "id": "4604fb5f-a0cc-4eaa-98a6-3f3614a90778",
+        "summary": "Offers Equity",
+        "compensationType": "EquityPercentage",
+        "interval": "NONE",
+        "currencyCode": null,
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "010bc95f-01ea-427d-a04e-f365bea8e8e7",
+        "summary": "Offers Bonus",
+        "compensationType": "Bonus",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": null,
+        "maxValue": null
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 190000,
+      "maxValue": 226000
+     },
+     {
+      "compensationType": "EquityPercentage",
+      "interval": "NONE",
+      "currencyCode": null,
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Bonus",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": null,
+      "maxValue": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "46bfcfc4-2d6a-4056-8c5f-b3b1218db84e",
+   "title": "Customer Success Manager",
+   "department": "Sales",
+   "team": "Sales",
+   "employmentType": "FullTime",
+   "location": "New York",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-01-27T02:30:33.975+00:00",
+   "isListed": true,
+   "isRemote": null,
+   "workplaceType": null,
+   "address": {
+    "postalAddress": {
+     "addressRegion": "New York",
+     "addressCountry": "USA",
+     "addressLocality": "New York City"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/9fin/46bfcfc4-2d6a-4056-8c5f-b3b1218db84e",
+   "applyUrl": "https://jobs.ashbyhq.com/9fin/46bfcfc4-2d6a-4056-8c5f-b3b1218db84e/application",
+   "descriptionPlain": "About 9fin\n\n9fin is the AI platform powering global debt markets \u2014 the world\u2019s largest asset class at over $145 trillion.\n\nDebt markets are vast, global, and mission-critical, yet still run on fragmented data, PDFs, and manual workflows. 9fin replaces this broken infrastructure with a single platform that centralises proprietary credit data, deep analysis, and high-value workflows across global markets.\n\nToday, 9fin powers teams at 300+ blue-chip institutions worldwide, including global banks, asset managers, private equity firms, law firms, and advisors. The business is scaling at exceptional speed, with rapid expansion in the US and best-in-class retention driven by deep workflow adoption.\n\nWe\u2019re at a defining inflection point. With proven product-market fit and strong, global market pull, 9fin is accelerating toward becoming the category-defining platform for debt markets worldwide.\n\n\n\n\nTHE OPPORTUNITY\n\nThe Account Management Team is at the forefront of building client relationships and driving revenue through enhancing clients\u2019 workflows. Customer Success will be a newly created function and extension of our AM team. They will collaborate closely with the account managers and innovate on new ways to partner with the 9fin client base.\n\nThe role focuses on ensuring that our clients fully understand our product offering and seek to improve usage of our platform using data to drive innovative communication.\n\nThere is also a high degree of collaboration between other teams to ",
+   "compensation": {
+    "compensationTierSummary": "$90K \u2013 $105K",
+    "scrapeableCompensationSalarySummary": "$90K - $105K",
+    "compensationTiers": [
+     {
+      "id": "e5a25525-18f2-449b-8776-f82a6e3dd873",
+      "tierSummary": "$90K \u2013 $105K",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "5cf21cab-a6d2-4a10-a3d4-7d21d9760033",
+        "summary": "$90K \u2013 $105K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 90000,
+        "maxValue": 105000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 90000,
+      "maxValue": 105000
+     }
+    ]
+   }
+  },
+  {
+   "id": "f19f80c7-fadb-4e77-9087-6ab15a8de8bf",
+   "title": "Senior AI Engineer",
+   "department": "Data & AI",
+   "team": "Data & AI",
+   "employmentType": "FullTime",
+   "location": "London",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-11-09T15:24:08.010+00:00",
+   "isListed": true,
+   "isRemote": null,
+   "workplaceType": null,
+   "address": {
+    "postalAddress": {
+     "addressRegion": "London",
+     "addressCountry": "United Kingdom",
+     "addressLocality": "London"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/9fin/f19f80c7-fadb-4e77-9087-6ab15a8de8bf",
+   "applyUrl": "https://jobs.ashbyhq.com/9fin/f19f80c7-fadb-4e77-9087-6ab15a8de8bf/application",
+   "descriptionPlain": "About 9fin\n\n9fin is the AI platform powering global debt markets \u2014 the world\u2019s largest asset class at over $145 trillion.\n\nDebt markets are vast, global, and mission-critical, yet still run on fragmented data, PDFs, and manual workflows. 9fin replaces this broken infrastructure with a single platform that centralises proprietary credit data, deep analysis, and high-value workflows across global markets.\n\nToday, 9fin powers teams at 300+ blue-chip institutions worldwide, including global banks, asset managers, private equity firms, law firms, and advisors. The business is scaling at exceptional speed, with rapid expansion in the US and best-in-class retention driven by deep workflow adoption.\n\nWe\u2019re at a defining inflection point. With proven product-market fit and strong, global market pull, 9fin is accelerating toward becoming the category-defining platform for debt markets worldwide.\n\n\n\n\nTHE OPPORTUNITY\n\nThe Data Science team is growing at 9fin! We are doing world-class work with groundbreaking technologies to build data-driven products using machine learning, computer vision, natural language processing, speech and audio, and knowledge/data mining. We are looking for a Senior AI Engineer to accelerate our application of AI across teams and products. Come and join us, you will get to build large-scale AI powered systems, learn and apply the latest techniques, and work alongside other great researchers and engineers!\n\nEvery day is different, but here's an example of the kind",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ],
+ "apiVersion": "1"
+}

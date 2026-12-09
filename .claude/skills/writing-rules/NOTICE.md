@@ -1,0 +1,14 @@
+# Notice
+
+This skill (SKILL.md and lint.py) paraphrases and adapts `research/writing/anti-ai-prose-rules.md`, which adapts
+**"Wikipedia:Signs of AI writing"** by Wikipedia contributors (WikiProject AI Cleanup), revision 1386649346 of 2026-11-19:
+https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1386649346
+
+That page is licensed **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/). To be safe, this skill folder is
+shared under CC BY-SA 4.0 too. Changes: condensed into a checklist with fixes, re-tuned for résumés and cover letters,
+and turned into a mechanical lint.
+
+Ideas (not text) also come from these MIT-licensed skills, as summarised in `research/writing/existing-skills.md`:
+blader/humanizer (strength ranking), conorbronsdon/avoid-ai-writing (source-fidelity rule), santifer/career-ops
+("accuracy wins over style"). The "one earned contrast" and "stock opener is filler, not fatal" calibrations come from
+`research/writing/patterns.md` §2.2 and §2.7.

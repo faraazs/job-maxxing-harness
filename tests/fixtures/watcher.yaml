@@ -1,0 +1,126 @@
+# Frozen settings for the tests (tests/__init__.py points WATCHER_CONFIG here). Change only with the tests.
+enabled_locations:
+- remote
+- nyc
+- la
+- san_diego
+- austin
+- miami
+- sf
+- chicago
+all_locations:
+- remote
+- nyc
+- la
+- san_diego
+- austin
+- miami
+- sf
+- chicago
+poll_priority_s: 300
+poll_rest_s: 1800
+priority_cap_per_host: 150
+ghost_skip: 50
+cooldown_days: 90
+company_max: 2
+blocklist:
+- tidewater labs
+- tidewaterlabs
+- bramble analytics
+reach:
+- ats: greenhouse
+  slug: kestrel
+  name: Kestrel
+  watch: applied ai architect|applied ai engineer|technical deployment lead|partner success lead|forward deployed engineer
+  skip: \b(staff|principal|manager|head of|director)\b
+digest_hour: 20
+batch_max: 6
+batch_min_gap_s: 300
+batch_expire_s: 2700
+tailor_daily_cap: 200
+backlog_daily_cap: 400
+cover_letter: any_field
+sweep_hour: 2
+tz: America/Chicago
+submit_cap: 200
+submit_cap_start: 200
+submit_ramp_days: 3
+apply_max_age_days: 7
+small_max_age_days: 7
+feed_small_window: true
+send_budget: false
+send_hours:
+- 7
+- 19
+ready_pool: 0
+fresh_reserve: 1
+fresh_minutes: 60
+email_every_s: 10800
+feeds:
+  tsenta_enabled: true
+  tsenta_every_s: 3600
+  tsenta_pages: 2
+  tsenta_split: true
+  tsenta_gap_s: 2
+  tsenta_date: 7d
+  tsenta_search: solutions engineer|sales engineer|solutions architect|solutions consultant|implementation engineer|implementation consultant|implementation manager|technical account manager|customer success
+    engineer|professional services|forward deployed engineer|deployment strategist|applied ai engineer|ai engineer|gtm engineer|business systems engineer|analytics engineer|operations analyst|technical
+    product manager|product operations|integration engineer|technical consultant|customer engineer
+  remote_enabled: true
+  remote_every_s: 21600
+  remote_sources:
+  - name: remotive
+    kind: remotive
+    url: https://remotive.com/api/remote-jobs
+  - name: himalayas
+    kind: himalayas
+    url: https://himalayas.app/jobs/api?limit=100
+  - name: remoteok
+    kind: remoteok
+    url: https://remoteok.com/api
+  - name: jobicy
+    kind: jobicy
+    url: https://jobicy.com/api/v2/remote-jobs?count=100&geo=usa
+  - name: wwr
+    kind: rss
+    url: https://weworkremotely.com/remote-jobs.rss
+  wellfound_enabled: true
+  wellfound_every_s: 10800
+  wellfound_days: 3
+  wellfound_roles:
+  - sales-engineer
+  - solutions-engineer
+  - solutions-architect
+  - implementation-specialist
+  - technical-account-manager
+  - forward-deployed-engineer
+  - ai-engineer
+  - gtm-engineer
+  - analytics-engineer
+  - technical-product-manager
+  linkedin_enabled: false
+  linkedin_every_s: 3600
+  linkedin_window_s: 86400
+  linkedin_pages: 2
+  linkedin_queries:
+  - solutions engineer
+  - sales engineer
+  - solutions architect
+  - solutions consultant
+  - implementation engineer
+  - implementation consultant
+  - implementation manager
+  - technical account manager
+  - customer success engineer
+  - forward deployed engineer
+  - deployment strategist
+  - applied ai engineer
+  - ai engineer
+  - gtm engineer
+  - business systems engineer
+  - analytics engineer
+  - operations analyst
+  - technical product manager
+  - product operations manager
+  - integration engineer
+  - technical consultant

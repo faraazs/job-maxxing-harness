@@ -1,0 +1,49 @@
+meta:
+  mode: base
+  lane: B
+  work_mode: remote
+location_line: Denver, CO
+experience:
+- company: Fernhill Software
+  title: Senior Implementation Engineer
+  dates: Mar 2023 – Present
+  bullets:
+  - Ran discovery and scoping calls with sales for 20 prospects, and wrote the implementation section of 6 RFP responses.
+  - Led onboarding for 35 mid-market customers on a payroll and scheduling platform.
+  - text: Cut average go-live time from 11 weeks to 7.
+    keep: true
+  - Built SSO for customers with Okta and Azure AD using SAML.
+- company: Tidewater Labs
+  title: Implementation Engineer
+  dates: Jun 2020 – Feb 2023
+  bullets:
+  - Answered technical questions on 15 sales calls a quarter for prospects in the final stage.
+  - Built integrations with Salesforce and NetSuite through REST APIs and webhooks.
+  - Migrated 140 customer accounts from a legacy invoicing system with zero billing errors at cutover.
+- company: Bramble Analytics
+  title: Data Analyst
+  dates: Aug 2018 – May 2020
+  bullets:
+  - Built weekly sales and retention reports for 12 regional managers in Looker.
+skills:
+- label: Solutions
+  items:
+  - Discovery
+  - RFP responses
+  - REST APIs
+  - SSO
+  - SAML
+- label: Data
+  items:
+  - SQL
+  - Python
+  - PostgreSQL
+  - Looker
+- label: Systems
+  items:
+  - Salesforce
+  - NetSuite
+education:
+- school: University of Colorado Boulder
+  degree: B.S. Information Science
+  dates: Aug 2014 – May 2018

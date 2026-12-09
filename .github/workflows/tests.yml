@@ -1,0 +1,20 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -y
+          sudo apt-get install -y poppler-utils fonts-liberation
+          pip install -r requirements.txt jinja2
+      - name: Run the tests (no credentials needed)
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: python3 -m unittest discover -s tests -t .

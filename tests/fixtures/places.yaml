@@ -1,0 +1,59 @@
+# Frozen copy for the tests. Change only with the tests.
+# Where you live and where you'd work in person. The setup skill writes this file; edit it any time.
+#
+# home: the city you live in now. Remote roles put home.line on the résumé, and a remote role's pay range is read
+#   for home's city or state. Add "home" to enabled_locations in watcher.yaml to accept hybrid and onsite roles there.
+# cities: places you'd work hybrid or onsite, moving there if needed. A city counts only when its key is in
+#   enabled_locations, and that list's order is your rank order. Add any city with the same five fields.
+home:
+  line: "Denver, CO"
+  pattern: "\\bdenver\\b|\\bboulder\\b"
+  state: colorado
+  abbr: CO
+cities:
+  nyc:
+    line: "New York, NY (relocating)"
+    pattern: "new york|\\bnyc\\b|brooklyn|manhattan"
+    pay_pattern: "new york city|new york metro|new york, ny|\\bnyc\\b|manhattan|brooklyn|queens|bronx|staten island"
+    state: new york
+    abbr: NY
+  la:
+    line: "Los Angeles, CA (relocating)"
+    pattern: "los angeles|santa monica|culver city|pasadena|venice, ca|burbank|el segundo|playa vista"
+    state: california
+    abbr: CA
+  sf:
+    line: "San Francisco, CA (relocating)"
+    pattern: "san francisco|bay area|palo alto|mountain view|menlo park|oakland|berkeley|san mateo|redwood city|sunnyvale|san jose"
+    state: california
+    abbr: CA
+  san_diego:
+    line: "San Diego, CA (relocating)"
+    pattern: "san diego"
+    state: california
+    abbr: CA
+  seattle:
+    line: "Seattle, WA (relocating)"
+    pattern: "\\bseattle\\b|bellevue|redmond|kirkland"
+    state: washington
+    abbr: WA
+  boston:
+    line: "Boston, MA (relocating)"
+    pattern: "\\bboston\\b|cambridge, ma|somerville"
+    state: massachusetts
+    abbr: MA
+  chicago:
+    line: "Chicago, IL (relocating)"
+    pattern: "chicago"
+    state: illinois
+    abbr: IL
+  austin:
+    line: "Austin, TX (relocating)"
+    pattern: "\\baustin\\b"
+    state: texas
+    abbr: TX
+  miami:
+    line: "Miami, FL (relocating)"
+    pattern: "\\bmiami\\b"
+    state: florida
+    abbr: FL

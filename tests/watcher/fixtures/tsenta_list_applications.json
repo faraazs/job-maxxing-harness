@@ -1,0 +1,125 @@
+{
+ "coverage": {
+  "line": "<redacted>",
+  "complete": false,
+  "total": 753,
+  "counts": true,
+  "gaps": [
+   {
+    "kind": "<redacted>",
+    "page": 1,
+    "lastPage": 31
+   }
+  ]
+ },
+ "applications": [
+  {
+   "applicationId": "applicationId_1",
+   "jobId": "jobId_2",
+   "jobStatus": "COMPLETED",
+   "listingId": null,
+   "errorCode": null,
+   "canReapply": false,
+   "statusMessage": null,
+   "reappliedApplicationId": null,
+   "url": "https://example.invalid/x",
+   "companyName": "<redacted>",
+   "companyWebsite": null,
+   "jobTitle": "<redacted>",
+   "locations": [],
+   "workplaceType": null,
+   "status": "COMPLETED",
+   "source": "<redacted>",
+   "useOptimizedResume": true,
+   "useCoverLetter": true,
+   "coverLetterMode": "<redacted>",
+   "coverLetter": "<redacted>",
+   "resumeProfileId": null,
+   "createdAt": "<redacted>",
+   "updatedAt": "<redacted>",
+   "statusLabel": "sent"
+  },
+  {
+   "applicationId": "applicationId_3",
+   "jobId": "jobId_4",
+   "jobStatus": "FAILED",
+   "listingId": "listingId_5",
+   "errorCode": "ATS_NOT_SUPPORTED",
+   "canReapply": false,
+   "statusMessage": {
+    "title": "<redacted>",
+    "description": "<redacted>",
+    "tier": "<redacted>"
+   },
+   "reappliedApplicationId": null,
+   "url": "https://example.invalid/x",
+   "companyName": "<redacted>",
+   "companyWebsite": "https://example.invalid/x",
+   "jobTitle": "<redacted>",
+   "locations": [
+    "<redacted>"
+   ],
+   "workplaceType": "<redacted>",
+   "status": "FAILED",
+   "source": "<redacted>",
+   "useOptimizedResume": true,
+   "useCoverLetter": false,
+   "coverLetterMode": "<redacted>",
+   "coverLetter": null,
+   "resumeProfileId": "resumeProfileId_6",
+   "createdAt": "<redacted>",
+   "updatedAt": "<redacted>",
+   "statusLabel": "couldn't send"
+  },
+  {
+   "applicationId": "applicationId_7",
+   "jobId": "jobId_8",
+   "jobStatus": "RUNNING",
+   "listingId": "listingId_9",
+   "errorCode": null,
+   "canReapply": false,
+   "statusMessage": null,
+   "reappliedApplicationId": null,
+   "reviewNeeds": {
+    "missing": 0,
+    "labels": [],
+    "onlyNeedsOk": true
+   },
+   "url": "https://example.invalid/x",
+   "companyName": "<redacted>",
+   "companyWebsite": "<redacted>",
+   "jobTitle": "<redacted>",
+   "locations": [
+    "<redacted>"
+   ],
+   "workplaceType": "<redacted>",
+   "status": "PENDING_SUBMIT_REVIEW",
+   "source": "<redacted>",
+   "useOptimizedResume": true,
+   "useCoverLetter": false,
+   "coverLetterMode": "<redacted>",
+   "coverLetter": null,
+   "resumeProfileId": "resumeProfileId_6",
+   "createdAt": "<redacted>",
+   "updatedAt": "<redacted>",
+   "statusLabel": "<redacted>",
+   "missingRequired": [],
+   "readyToSend": true
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 25,
+  "total": 753,
+  "totalPages": 31
+ },
+ "counts": {
+  "all": 753,
+  "submitted": 422,
+  "in_flight": 6,
+  "needs": 28,
+  "failed": 59,
+  "skipped": 238
+ },
+ "summary": "<redacted>"
+}

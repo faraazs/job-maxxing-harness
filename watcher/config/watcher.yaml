@@ -1,0 +1,92 @@
+# Watcher settings. The setup skill writes this file from your answers; edit it any time and redeploy.
+# Where you live and which cities you'd work in are in places.yaml; which job titles you want are in lanes.yaml.
+
+# Where you'll work, in rank order: "remote" (US remote), "home" (hybrid or onsite in your home city), and any city key
+# from places.yaml. Only enabled_locations are applied.
+enabled_locations: [remote, home, nyc, sf]
+all_locations: [remote, home, nyc, sf]
+tz: America/Denver  # your time zone: daily caps, the digest and the send window follow it
+
+# Polling. Boards with a recent match are read every poll_priority_s, the rest every poll_rest_s.
+poll_priority_s: 300
+poll_rest_s: 1800
+priority_cap_per_host: 150
+sweep_hour: 2  # the nightly sweep of the wider board pool starts at this local hour
+ghost_skip: 50  # postings that look stale or evergreen at or above this score are skipped
+
+# Companies.
+cooldown_days: 90
+company_max: 2  # at most this many jobs per company sent or in flight within cooldown_days
+blocklist: [tidewater labs, tidewaterlabs, bramble analytics]  # never apply: former employers and anyone else
+# The reach list: companies you'd love to work at. Their matching roles are emailed to you at once and never sent
+# automatically, so you can apply by hand with extra care. watch and skip are title patterns.
+reach: []
+#  - ats: greenhouse
+#    slug: examplecorp
+#    name: Example Corp
+#    watch: "solutions engineer|implementation engineer"
+#    skip: "\\b(staff|principal|manager|director)\\b"
+
+# Freshness: postings older than this many days aren't tailored or sent. A small company's postings get
+# small_max_age_days (watcher/size.py decides who is small); feed_small_window gives every Tsenta-feed posting that too.
+apply_max_age_days: 7
+small_max_age_days: 7
+feed_small_window: true
+
+# Tailoring. TAILOR_ENABLED=1 (an environment variable) turns batches on; TAILOR_MODE picks how they run (README).
+batch_max: 6
+batch_min_gap_s: 300
+batch_expire_s: 2700
+tailor_daily_cap: 200  # a brake against a runaway loop; supply is the real limit
+backlog_daily_cap: 400  # jobs already open before a board's first poll, queued at most this many a day
+cover_letter: any_field  # any_field: write a letter for any letter field; required_only: only when the form requires one
+
+# Submitting through Tsenta. SUBMIT_DRY_RUN=1 uploads and checks without applying; SUBMIT_ENABLED=1 applies.
+submit_cap: 50  # live applications a day at most
+submit_cap_start: 10  # the first submit_ramp_days days send at most this many a day
+submit_ramp_days: 3
+# send_budget: spread what's left of your Tsenta month evenly over the days left in its cycle, accruing over
+# send_hours. false sends each job as soon as it's ready, until Tsenta's balance or submit_cap stops it.
+send_budget: true
+send_hours: [7, 19]
+ready_pool: 0  # tailor only while fewer than this many jobs wait to send (0: no limit)
+fresh_reserve: 1  # send-window slots held for a posting under fresh_minutes old
+fresh_minutes: 60
+
+# Alerts. Sends, errors and needs-you notes go out as one summary this often; reach-list, interview and follow-up
+# alerts go at once, and the daily digest at digest_hour.
+email_every_s: 10800
+digest_hour: 20
+
+# Job sources beyond the polled company boards.
+feeds:
+  # Tsenta's own job feed, one search per title. Keep this list in step with lanes.yaml.
+  tsenta_enabled: true
+  tsenta_every_s: 3600
+  tsenta_pages: 2
+  tsenta_split: true
+  tsenta_gap_s: 2
+  tsenta_date: 7d
+  tsenta_search: "implementation engineer|implementation consultant|professional services|integration engineer|technical account manager|customer success engineer|solutions engineer|sales engineer|solutions consultant|solutions architect|analytics engineer|bi engineer"
+  # Remote job boards with public feeds, read for the Greenhouse, Ashby, Lever and Workable boards their jobs link to.
+  remote_enabled: true
+  remote_every_s: 21600
+  remote_sources:
+    - {name: remotive, kind: remotive, url: "https://remotive.com/api/remote-jobs"}
+    - {name: himalayas, kind: himalayas, url: "https://himalayas.app/jobs/api?limit=100"}
+    - {name: remoteok, kind: remoteok, url: "https://remoteok.com/api"}
+    - {name: jobicy, kind: jobicy, url: "https://jobicy.com/api/v2/remote-jobs?count=100&geo=usa"}
+    - {name: wwr, kind: rss, url: "https://weworkremotely.com/remote-jobs.rss"}
+  # Wellfound job-alert emails, read from your Tsenta inbox. Its listing pages can also be read in Chrome on a Mac
+  # (tools/watcher/wellfound_mac.py) and sent to /v1/feeds/wellfound.
+  wellfound_enabled: false
+  wellfound_every_s: 10800
+  wellfound_days: 3
+  wellfound_roles: [solutions-engineer, sales-engineer, implementation-specialist, analytics-engineer]
+  # LinkedIn's public job search. Off: LinkedIn rate-limits most cloud hosts. tools/watcher/linkedin_mac.py can read it
+  # from a Mac instead and send the jobs to /v1/feeds/linkedin.
+  linkedin_enabled: false
+  linkedin_every_s: 3600
+  linkedin_window_s: 86400
+  linkedin_pages: 2
+  linkedin_queries: [implementation engineer, solutions engineer, analytics engineer]

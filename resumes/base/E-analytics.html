@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="render" content="font=11.0pt margin=0.6in">
+<title>Jordan Rivera résumé</title>
+<style>
+  /* Layout chosen by the user on 2026-11-22 ("B, navy name row"); summary dropped on 2026-11-26 (plain chronological:
+     name row, Experience, Skills, Education). Rules: docs/specs/2026-11-20-writing-skills-design.md. */
+  @page { size: Letter; margin: 0.6in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11.0pt;
+    line-height: 1.18;
+    color: #1a1a1a;
+    text-align: left;
+  }
+  p { margin: 0; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16pt;
+    border-bottom: 1pt solid #1f3a5f;
+    padding-bottom: 3pt;
+    margin: 0 0 4pt 0;
+  }
+  .name { font-size: 22.0pt; font-weight: bold; color: #1f3a5f; line-height: 1; }
+  .contact { text-align: right; font-size: 10.5pt; color: #333; line-height: 1.25; }
+  .contact .ci { white-space: nowrap; }
+  .contact .sep { margin: 0 4pt; color: #777; }
+  h2 {
+    font-size: 11.25pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1f3a5f;
+    border-bottom: 0.5pt solid #9aa7b8;
+    margin: 6pt 0 2.5pt 0;
+    padding-bottom: 1pt;
+  }
+  .role { margin: 0 0 3pt 0; break-inside: avoid; }
+  .role-head { display: flex; justify-content: space-between; gap: 12pt; }
+  .role-head .who { font-weight: bold; }
+  .role-head .when { white-space: nowrap; }
+  ul { margin: 0.5pt 0 0 0; padding-left: 11pt; }
+  li { margin: 0 0 0.5pt 0; }
+  .skills p { margin: 0 0 0.5pt 0; }
+  .skills .label { font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <p class="name">Jordan Rivera</p>
+  <div class="contact">
+    <p class="contact-line"><span class="ci">Denver, CO</span><span class="sep">·</span><span class="ci">555-0100</span><span class="sep">·</span><span class="ci">jordan.rivera@example.com</span></p>
+    <p class="contact-line"><span class="ci">linkedin.com/in/example</span><span class="sep">·</span><span class="ci">U.S. citizen</span></p>
+  </div>
+</header>
+
+<h2>Experience</h2>
+
+<div class="role">
+  <div class="role-head"><span><span class="who">Senior Implementation Engineer</span>, Fernhill Software</span><span class="when">Mar 2023 – Present</span></div>
+  <ul><li>Built Looker dashboards that show each customer&#39;s onboarding status to the account team.</li><li>Built data migration scripts in Python and SQL that moved customers off spreadsheets and legacy HR systems.</li><li>Cut average go-live time from 11 weeks to 7.</li></ul>
+</div>
+
+<div class="role">
+  <div class="role-head"><span><span class="who">Implementation Engineer</span>, Tidewater Labs</span><span class="when">Jun 2020 – Feb 2023</span></div>
+  <ul><li>Wrote SQL validation queries that compared invoice totals before and after each migration.</li><li>Migrated 140 customer accounts from a legacy invoicing system with zero billing errors at cutover.</li></ul>
+</div>
+
+<div class="role">
+  <div class="role-head"><span><span class="who">Data Analyst</span>, Bramble Analytics</span><span class="when">Aug 2018 – May 2020</span></div>
+  <ul><li>Modeled order data in dbt and PostgreSQL.</li><li>Built weekly sales and retention reports for 12 regional managers in Looker.</li><li>Automated a monthly forecast that used to take two days by hand.</li></ul>
+</div>
+
+
+<h2>Skills</h2>
+<div class="skills">
+<p><span class="label">Data:</span> SQL, dbt, PostgreSQL, Looker, Python</p>
+<p><span class="label">Integrations:</span> REST APIs, Salesforce, NetSuite</p>
+
+</div>
+
+<h2>Education</h2>
+
+<div class="role-head"><span><span class="who">University of Colorado Boulder</span>, B.S. Information Science</span><span class="when">Aug 2014 – May 2018</span></div>
+
+</body>
+</html>

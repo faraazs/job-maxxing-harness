@@ -1,0 +1,33 @@
+# Tailoring on GitHub Actions: copy this file to .github/workflows/tailor-worker.yml in your private repo.
+# Every 15 minutes it takes at most one batch from your watcher (TAILOR_MODE=pull) and tailors it with Claude Code.
+# Repository secrets: WATCHER_URL, BATCH_API_TOKEN, ANTHROPIC_API_KEY.
+name: tailor-worker
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: tailor-worker
+  cancel-in-progress: false
+jobs:
+  tailor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the renderer's tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y poppler-utils fonts-liberation
+          pip install -r requirements.txt jinja2
+          npm install -g @anthropic-ai/claude-code
+      - name: Tailor one batch
+        env:
+          WATCHER_URL: ${{ secrets.WATCHER_URL }}
+          BATCH_API_TOKEN: ${{ secrets.BATCH_API_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CHROME_BIN: /usr/bin/google-chrome
+        run: python3 tools/worker/tailor_worker.py --once

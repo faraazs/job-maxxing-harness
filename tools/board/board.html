@@ -1,0 +1,896 @@
+<title>Master résumé board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Lane grid: one row per line of the master, six lane toggles per fact, an inspector for the row you open. */
+:root{
+ --paper:#F5F6F9;--surface:#FFFFFF;--alt:#EEF1F6;--band:#E6EAF2;
+ --ink:#151922;--ink2:#465065;--ink3:#5C6478;--line:#CDD3DF;--line2:#B7BFCE;
+ --accent:#2A4BD0;--accent-ink:#1D379E;--accent-soft:#E2E8FC;--on-accent:#FFFFFF;
+ --ok:#1E7349;--ok-soft:#DFF1E7;--warn:#94551A;--warn-soft:#F8EBD8;--err:#A4462E;--err-soft:#F7E4DE;
+ --empty:#EEF2FD;--field:#FFFFFF;--shadow:rgba(20,25,40,.16);
+ --ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --doc:"Source Serif 4",Georgia,"Times New Roman",serif;
+ --ease:cubic-bezier(.2,.8,.2,1);--dur:220ms;
+ --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --paper:#0E1117;--surface:#151A23;--alt:#11151D;--band:#1A202C;
+ --ink:#E7EAF1;--ink2:#AAB2C3;--ink3:#8790A3;--line:#2B3343;--line2:#3B4558;
+ --accent:#8CA4FF;--accent-ink:#B8C7FF;--accent-soft:#1E284A;--on-accent:#0E1117;
+ --ok:#6CCB98;--ok-soft:#14301F;--warn:#E3B06B;--warn-soft:#382A14;--err:#EBA28C;--err-soft:#3A2019;
+ --empty:#172038;--field:#121720;--shadow:rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{
+ --paper:#0E1117;--surface:#151A23;--alt:#11151D;--band:#1A202C;
+ --ink:#E7EAF1;--ink2:#AAB2C3;--ink3:#8790A3;--line:#2B3343;--line2:#3B4558;
+ --accent:#8CA4FF;--accent-ink:#B8C7FF;--accent-soft:#1E284A;--on-accent:#0E1117;
+ --ok:#6CCB98;--ok-soft:#14301F;--warn:#E3B06B;--warn-soft:#382A14;--err:#EBA28C;--err-soft:#3A2019;
+ --empty:#172038;--field:#121720;--shadow:rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--ui)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.top{padding:16px var(--gr) 4px var(--gl)}
+.title{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.sync{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.ro{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+main{min-width:0;padding-bottom:120px}
+.gh{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:end;padding:8px var(--gr) 8px var(--gl);font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.ghl{display:flex;gap:3px}
+.ghl b{width:26px;display:flex;flex-direction:column;align-items:center;color:var(--ink);font-size:13px;letter-spacing:0}
+.ghl small{font-size:10.5px;color:var(--ink3);font-weight:600;font-variant-numeric:tabular-nums}
+.ghs{text-align:right}
+.sec{margin-top:10px}
+.rh{margin:0;padding:8px var(--gr) 8px var(--gl);background:var(--band);font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;text-wrap:balance}
+.rh .meta{font-weight:500;color:var(--ink2);font-size:12.5px}
+.sub{padding:10px var(--gr) 4px var(--gl);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);background:var(--paper)}
+.rows>.gr:nth-child(even of .gr){background:var(--alt)}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:8px var(--gr) 8px var(--gl);background:var(--surface)}
+.gt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;position:relative;padding-left:14px;text-align:left;font:14.5px/1.45 var(--doc);color:var(--ink);min-width:0;width:100%}
+.dot{position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.dot.ok{background:var(--ok)}.dot.nd{background:var(--warn)}
+.dot.bl{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.dot.no{display:none}
+.lb{font:600 13.5px var(--ui);color:var(--ink2)}
+.blk{font:600 13.5px var(--ui);color:var(--ink3)}
+.tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:8px;font:700 11px/18px var(--ui);letter-spacing:.02em;vertical-align:1px;background:var(--accent-soft);color:var(--accent-ink)}
+.tag.rmv{background:var(--err-soft);color:var(--err)}
+.gr.bl{background:var(--empty)!important}
+.gr.rm .gt{color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--err)}
+.gr.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.tool .arr{color:var(--ink3);font-family:var(--ui)}
+.okc{font:600 12px var(--ui);color:var(--ok)}
+.gl{display:flex;gap:3px}
+.lt{width:26px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink3);border:1px solid var(--line);background:var(--surface)}
+.gr:nth-child(even of .gr) .lt{background:var(--alt)}
+.lt.on{background:var(--accent)!important;border-color:var(--accent);color:var(--on-accent)}
+.lt:disabled{cursor:default;opacity:.6}
+.gu{text-align:right;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.state{padding:28px var(--gr) 28px var(--gl);color:var(--ink2);max-width:60ch}
+.state h2{font-size:16px;margin:0 0 6px;color:var(--ink)}
+.state p{margin:0 0 8px}
+.skel{height:44px;margin:0 0 2px;background:var(--surface)}
+.skel:nth-child(even){background:var(--alt)}
+/* inspector */
+.insp{background:var(--surface);z-index:6}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
+.src{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.x{font-size:13.5px;font-weight:600;color:var(--accent-ink);padding:6px 0 6px 10px}
+.note{margin:8px 0 0;font-size:13px;color:var(--ink2)}
+.fld{--fbg:var(--field);position:relative;display:block;border:1.5px solid var(--line2);border-radius:10px;background:var(--fbg);margin-top:16px}
+.fld .nl{position:absolute;top:-9px;left:10px;right:10px;width:max-content;max-width:calc(100% - 20px);padding:0 5px;background:linear-gradient(var(--surface) 50%,var(--fbg) 50%);font-size:12px;font-weight:600;color:var(--ink2);line-height:16px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld .em{color:var(--err);font-weight:500}
+.fld textarea,.fld input,.fld select,.fld .ro-v{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:16px/1.5 var(--doc);padding:12px 34px 10px 12px;resize:none;min-height:46px;outline:none}
+.fld select{font:600 15px var(--ui);appearance:none;padding-right:34px}
+.fld textarea::placeholder,.fld input::placeholder{color:var(--ink3);font-style:italic;opacity:1}
+.fld.empty{--fbg:var(--empty);border-color:var(--line)}
+.fld:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fld.err{border-color:var(--err)}
+.fld.dis{--fbg:var(--alt);border-color:var(--line)}
+.fld.dis .ro-v{color:var(--ink2);font-family:var(--ui);font-size:15px}
+.chk{position:absolute;right:10px;top:13px;width:18px;height:18px;color:var(--ok);pointer-events:none}
+.fld.empty .chk,.fld.err .chk{display:none}
+.clr{position:absolute;right:8px;top:12px;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:var(--ink3);background:var(--alt)}
+.clr svg,.cx svg{width:12px;height:12px}
+.alt.has .chk{display:none}
+.mir{position:absolute;inset:0;padding:12px 34px 10px 12px;font:16px/1.5 var(--doc);white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none}
+.mir mark{background:none;color:transparent;text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:4px}
+.alt textarea{position:relative}
+.scrim{display:none}
+.grp{position:relative;border:1.5px solid var(--line);border-radius:10px;padding:12px 10px 10px;margin-top:16px}
+.grp .nl{position:absolute;top:-9px;left:10px;padding:0 5px;background:var(--surface);font-size:12px;font-weight:600;color:var(--ink2);line-height:16px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{height:34px;min-width:34px;padding:0 10px;display:grid;place-items:center;border-radius:8px;background:var(--alt);color:var(--ink2);font-size:13.5px;font-weight:700}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.seg button.on.ok{background:var(--ok);color:var(--on-accent)}
+.seg button.on.nd{background:var(--warn);color:var(--on-accent)}
+.swrow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2);min-height:34px;width:100%;text-align:left}
+.sw{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:var(--line2);transition:background var(--dur) var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:var(--surface);box-shadow:0 1px 2px var(--shadow);transition:transform var(--dur) var(--ease)}
+.swrow[aria-checked="true"] .sw{background:var(--accent)}
+.swrow[aria-checked="true"] .sw::after{transform:translateX(16px)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;padding:12px 10px 10px;min-height:46px;align-items:center}
+.chip{height:28px;display:inline-flex;align-items:center;gap:2px;padding:0 3px 0 10px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:600}
+.cx{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;color:var(--accent-ink)}
+.kw input{flex:1;min-width:120px;width:auto;height:28px;min-height:0;padding:0 4px;font:15px var(--doc)}
+.used{margin:16px 0 0;padding:4px 0 0;list-style:none;font-size:13.5px;border-top:1px solid var(--line)}
+.used li{display:flex;gap:8px;padding:6px 0;align-items:baseline}
+.used li b{flex:none;min-width:96px;font-weight:600;color:var(--ink)}
+.used li span{color:var(--ink2);min-width:0}
+.acts{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--ui);display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.warn{color:var(--err)}
+.btn:disabled{opacity:.5;cursor:default}
+/* side panel (desktop, nothing open) */
+.side{display:none}
+.side h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.legend li{display:flex;align-items:center;gap:10px;font-size:14px}
+.legend b{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px}
+.legend em{margin-left:auto;font-style:normal;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tally{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:14px;color:var(--ink2)}
+.tally b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* questions and changes */
+.list{padding:4px 0 0}
+.card{padding:14px var(--gr) 16px var(--gl);background:var(--surface)}
+.card:nth-child(even){background:var(--alt)}
+.card:nth-child(even) .fld .nl{background:linear-gradient(var(--alt) 50%,var(--fbg) 50%)}
+.card .who{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.card .q{margin:4px 0 0;font:17px/1.45 var(--doc);color:var(--ink);max-width:62ch;text-wrap:pretty}
+.card .ctx{margin:6px 0 0;font-size:13.5px;color:var(--ink2);max-width:62ch}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:12px;border:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.pill.un{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.card .acts{justify-content:flex-end}
+.done{padding:10px var(--gr) 10px var(--gl);display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--ink2);background:var(--surface)}
+.done:nth-child(even){background:var(--alt)}
+.done span{min-width:0}
+.done b{color:var(--ink);font-weight:600}
+.lnk{font-weight:600;color:var(--accent-ink);flex:none}
+.ch .was,.ch .now{margin:6px 0 0;font:15px/1.45 var(--doc);max-width:64ch}
+.ch .was{color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--line2)}
+.ch .lbl{font:700 11px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-right:6px;text-decoration:none;display:inline-block}
+.foot{padding:14px var(--gr) 0 var(--gl);font-size:13.5px;color:var(--ink2);max-width:64ch}
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px var(--gr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gl);background:var(--surface);box-shadow:0 -1px 0 var(--line),0 -8px 24px var(--shadow);display:flex;gap:8px;align-items:center}
+.tabs{flex:1;display:flex;gap:4px;background:var(--alt);border-radius:12px;padding:4px}
+.tab{flex:1;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink2)}
+.tab[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.tab em{font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.tab em:empty{display:none}
+.add{flex:none;width:48px;height:48px;border-radius:14px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.add svg{width:22px;height:22px}
+.add:disabled{opacity:.4}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:0 8px 24px var(--shadow)}
+.toast button{font-weight:700;color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:899px){
+ .gh{grid-template-columns:auto 1fr}
+ .gh .ghf{display:none}
+ .gr{grid-template-columns:auto 1fr;grid-template-areas:"t t" "l u";row-gap:7px}
+ .gr.nolanes{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t u"}
+ .gr.nolanes .gl{display:none}
+ .gt{grid-area:t;-webkit-line-clamp:2}
+ .gl{grid-area:l}
+ .gu{grid-area:u}
+ .gr:not(.nolanes) .gu:not(:empty)::after{content:" used";font-weight:500;color:var(--ink3)}
+ .insp{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:12px var(--gr) calc(16px + env(safe-area-inset-bottom,0px)) var(--gl);box-shadow:0 -10px 30px var(--shadow);transform:translateY(105%);transition:transform var(--dur) var(--ease)}
+ .insp.in{transform:none}
+ .scrim{display:block;position:fixed;inset:0;z-index:6;background:var(--shadow);opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease)}
+ body.sheet .scrim{opacity:1;pointer-events:auto}
+ .insp{z-index:7}
+ body.sheet .dock{visibility:hidden}
+ body.sheet main{padding-bottom:70vh}
+}
+@media (min-width:900px){
+ .wrap{max-width:1320px;margin:0 auto}
+ .top{padding:22px max(24px,env(safe-area-inset-right,0px)) 4px max(24px,env(safe-area-inset-left,0px))}
+ .split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px));align-items:start}
+ .gh,.rh,.sub,.gr,.card,.done,.state,.foot{padding-left:14px;padding-right:14px}
+ .rh{border-radius:10px 10px 0 0}
+ .sec{border-radius:10px;overflow:hidden;margin-top:14px;box-shadow:0 0 0 1px var(--line)}
+ .list{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line);margin-top:10px}
+ .gh{border-radius:0}
+ .insp,.side{display:block;position:sticky;top:16px;margin-top:10px;max-height:calc(100vh - 32px);overflow:auto;border-radius:14px;padding:14px 16px 16px;box-shadow:0 0 0 1px var(--line),0 10px 28px var(--shadow)}
+ .side{background:var(--surface);padding:16px}
+ .insp[hidden]+.side{display:block}
+ .insp:not([hidden])+.side{display:none}
+ .dock{left:calc(50% - 200px);right:auto;bottom:18px;transform:translateX(-50%);width:min(540px,calc(100% - 460px));border-radius:18px;padding:8px 12px;box-shadow:0 0 0 1px var(--line),0 12px 32px var(--shadow)}
+ .toast{left:calc(50% - 200px);bottom:96px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+ <div class="title"><h1>Master résumé</h1><span class="sync" id="sync">Connecting to the board</span></div>
+</header>
+<div class="split">
+ <main id="main" aria-live="polite"></main>
+ <aside class="insp" id="insp" hidden aria-label="Edit line"></aside>
+ <aside class="side" id="side" aria-label="Lanes"></aside>
+</div>
+</div>
+<nav class="dock" aria-label="Views">
+ <div class="tabs">
+  <button class="tab" type="button" data-view="facts" aria-current="page">Facts</button>
+  <button class="tab" type="button" data-view="questions">Questions <em id="nq"></em></button>
+  <button class="tab" type="button" data-view="changes">Changes <em id="nc"></em></button>
+ </div>
+ <button class="add" type="button" id="add" aria-label="Add a fact"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4v14M4 11h14"/></svg></button>
+</nav>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+"use strict";
+const LANES = ["A", "B", "C", "D", "E", "F"];
+const LANE_NAMES = {A: "PS / Implementation", B: "Solutions Engineer", C: "GTM", D: "AI builder", E: "Analytics", F: "TPM"};
+const POLICY = new Set(["rules", "targets", "claims"]);
+const GROUP_ORDER = ["experience", "projects", "stories", "skills", "education", "answers", "tools", "claims", "rules", "targets"];
+const X_ICON = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l6 6M10 4l-6 6"/></svg>';
+const CHK = '<svg class="chk" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.8"/></svg>';
+const CARET = '<svg class="chk" style="color:var(--ink3)" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg>';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const clean = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+const same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+const numbersIn = (s) => new Set((String(s || "").replace(/\b(?:R2|S3|O365|M365|B2B|B2C|P2P)\b/g, " ").replace(/,/g, "").match(/\d+(?:\.\d+)?/g)) || []);
+
+const S = {db: null, meta: null, items: new Map(), qs: new Map(), view: "facts", open: null, pushed: false,
+  canWrite: true, gotItems: false, gotQs: false, slow: false, failed: null, altDraft: {}, newDraft: null};
+const pend = {items: {}, questions: {}};
+const timers = {}, chains = {};
+
+/* ---------- state helpers ---------- */
+/* Fields already sent but not yet seen in a snapshot. Without them a control would flip back to its
+   old value between the write and the snapshot that confirms it. */
+const sent = {items: {}, questions: {}};
+function cur(id) { const d = S.items.get(id); return d ? Object.assign({}, d, (sent.items[id] || {}).f, pend.items[id] || {}) : null; }
+function curQ(id) { const q = S.qs.get(id); return q ? Object.assign({}, q, (sent.questions[id] || {}).f, pend.questions[id] || {}) : null; }
+const sameVal = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+/* Drop sent fields the stored doc already shows; after a snapshot, also drop the ones the server acknowledged. */
+function settle(coll, snapshot) {
+  const map = coll === "items" ? S.items : S.qs;
+  for (const id of Object.keys(sent[coll])) {
+    const s = sent[coll][id]; const d = map.get(id) || {};
+    for (const k of Object.keys(s.f)) if (sameVal(s.f[k], d[k]) || (snapshot && s.acked.has(k))) { delete s.f[k]; s.acked.delete(k); }
+    if (!Object.keys(s.f).length) delete sent[coll][id];
+  }
+}
+function laneNames() { return (S.meta && S.meta.lanes) || LANE_NAMES; }
+function isBlank(d) { return !clean(d.text) && d.kind !== "tool"; }
+function hasStatus(d) { return d.kind !== "tool" && !POLICY.has(d.group) && !d.statusLocked && !!clean(d.text); }
+function isEdited(d) {
+  if (d.added || d.removed) return true;
+  const s = d.seed || {};
+  if (d.kind === "tool") return clean(d.claim) !== clean(s.claim) || !!d.ok !== !!s.ok;
+  if (clean(d.text) !== clean(s.text)) return true;
+  if ((d.status || null) !== (s.status || null)) return true;
+  if (d.lanesAllowed && !same(d.lanes, s.lanes)) return true;
+  if (d.fact && (!same(d.keywords, s.keywords) || !!d.keep !== !!s.keep || !same(d.alt, s.alt))) return true;
+  return false;
+}
+function roleOf(id) { return ((S.meta && S.meta.roles) || []).find((r) => r.id === id); }
+function groupTitle(g) { const x = ((S.meta && S.meta.groups) || []).find((y) => y.id === g); return x ? x.title : g; }
+function sourceLabel(d) {
+  if (d.added && d.role) { const r = roleOf(d.role); return (r ? r.company : d.role) + " · New fact"; }
+  if (d.group === "experience" || d.group === "education") {
+    const r = roleOf(d.role); const where = d.block || (d.kind === "tsenta" ? "Tsenta bullet" : d.kind === "field" ? "Details" : "More facts");
+    return (r ? r.company : d.role || "") + " · " + where;
+  }
+  return groupTitle(d.group);
+}
+function fieldLabel(d) {
+  if (d.kind === "tsenta") return "Tsenta sentence " + ((d.sentence || 0) + 1);
+  if (d.label) return d.label;
+  if (d.kind === "line") return "Line";
+  return "Fact";
+}
+function editedItems() { return [...S.items.keys()].map(cur).filter((d) => d && isEdited(d)); }
+function answeredQs() { return [...S.qs.keys()].map(curQ).filter((q) => q && q.status === "answered"); }
+function askItems() { return [...S.items.keys()].map(cur).filter((d) => d && d.ask && !d.removed); }
+
+/* ---------- writes: one at a time per document, coalesced ---------- */
+function queue(coll, id, fields, delay) {
+  if (!S.canWrite || !S.db) return;
+  pend[coll][id] = Object.assign({}, pend[coll][id] || {}, fields);
+  const k = coll + "/" + id;
+  clearTimeout(timers[k]);
+  timers[k] = setTimeout(() => flush(coll, id), delay == null ? 500 : delay);
+  schedule();
+}
+function flush(coll, id) {
+  const k = coll + "/" + id;
+  clearTimeout(timers[k]);
+  chains[k] = (chains[k] || Promise.resolve()).then(async () => {
+    const p = pend[coll][id];
+    if (!p) return;
+    delete pend[coll][id];
+    const base = coll === "items" ? cur(id) : curQ(id);
+    if (!base) return;
+    const body = Object.assign({}, p);
+    if (coll === "items") body.edited = isEdited(Object.assign({}, base, p));
+    const s = sent[coll][id] || (sent[coll][id] = {f: {}, acked: new Set()});
+    for (const k of Object.keys(body)) { s.f[k] = body[k]; s.acked.delete(k); }
+    try {
+      await S.db.collection(coll).doc(id).update(body);
+      for (const k of Object.keys(body)) if (s.f[k] === body[k]) s.acked.add(k);
+      settle(coll, false);
+    } catch (e) {
+      for (const k of Object.keys(body)) if (s.f[k] === body[k]) delete s.f[k];
+      pend[coll][id] = Object.assign({}, p, pend[coll][id] || {});
+      if (e && e.code === "invalid_argument") { S.canWrite = false; toast("This board is view only for you, so changes can't be saved."); }
+      else if (e && e.code === "unavailable") { setTimeout(() => flush(coll, id), 800 + Math.random() * 800); }
+      else toast("Couldn't save that change" + (e && e.message ? ": " + e.message : "") + ". It's kept on this page; try again.");
+    }
+    schedule();
+  });
+}
+function flushAll() { for (const c of ["items", "questions"]) for (const id of Object.keys(pend[c])) flush(c, id); }
+addEventListener("pagehide", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+
+/* ---------- actions ---------- */
+function setText(id, value) {
+  const d = cur(id); if (!d) return;
+  const s = d.seed || {}; const text = clean(value); const f = {text};
+  if (d.kind !== "tool" && !POLICY.has(d.group) && !d.statusLocked) {
+    if (!text) f.status = d.added ? "confirmed" : (s.status == null ? null : s.status);
+    else if (!d.status || d.status === "blank") f.status = "confirmed";
+  }
+  queue("items", id, f, 600);
+}
+function toggleLane(id, L) {
+  const d = cur(id); if (!d || !d.lanesAllowed) return;
+  const on = new Set(d.lanes || []); on.has(L) ? on.delete(L) : on.add(L);
+  queue("items", id, {lanes: LANES.filter((x) => on.has(x))}, 300);
+}
+function removeItem(id) {
+  const d = cur(id); if (!d) return;
+  if (d.added) { delete pend.items[id]; S.db.collection("items").doc(id).delete().catch(() => toast("Couldn't remove it. Try again.")); closeInsp(); return; }
+  queue("items", id, {removed: true}, 0);
+  closeInsp();
+  toast("Removed. It leaves master-resume.md at the next fold.", "Undo", () => queue("items", id, {removed: false}, 0));
+}
+function revert(id) {
+  const d = S.items.get(id); if (!d) return;
+  if (d.added) { removeItem(id); return; }
+  const s = d.seed || {}; const f = {removed: false};
+  if (d.kind === "tool") { f.ok = !!s.ok; f.claim = s.claim || ""; }
+  else {
+    f.text = s.text || ""; f.status = s.status == null ? null : s.status;
+    if (d.lanesAllowed) f.lanes = s.lanes || [];
+    if (d.fact) { f.keywords = s.keywords || []; f.keep = !!s.keep; f.alt = s.alt || []; }
+  }
+  delete S.altDraft[id];
+  queue("items", id, f, 0);
+  if (S.open === id) renderInsp();
+}
+function addFact(role, text, lanes) {
+  const t = clean(text); if (!t || !role || !S.db) return;
+  const rows = [...S.items.values()].filter((x) => x.role === role);
+  const order = rows.reduce((m, x) => Math.max(m, x.order || 0), 0) + 0.5;
+  const id = "new-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+  const doc = {id, group: "experience", role, block: null, kind: "fact", label: "", text: t, hint: "", lanes: LANES.filter((x) => lanes.has(x)),
+    status: "confirmed", blank: false, mode: "fact", indent: "", order, usedIn: [], usedCount: 0, lanesAllowed: true, fact: true, from: "bullet",
+    keywords: [], keep: false, alt: [], numbers: [], seed: {}, added: true, edited: true, removed: false, createdAt: new Date().toISOString()};
+  S.items.set(id, doc);
+  S.newDraft = null;
+  openInsp(id, true);
+  S.db.collection("items").doc(id).set(doc).then(() => toast("Added under " + ((roleOf(role) || {}).company || role) + "."))
+    .catch((e) => { S.items.delete(id); if (S.open === id) closeInsp(); toast("Couldn't add it" + (e && e.message ? ": " + e.message : "") + "."); });
+}
+function qDraft(id, v) { queue("questions", id, {answer: v}, 700); }
+function qSave(id, v) {
+  const q = curQ(id); const a = clean(v != null ? v : q.answer); if (!a) return;
+  queue("questions", id, {answer: a, status: "answered", answeredAt: new Date().toISOString(), goesUnder: q.goesUnder == null ? null : q.goesUnder}, 0);
+  toast("Saved. It's listed under Changes until Claude folds it in.", "Undo", () => queue("questions", id, {status: "open"}, 0));
+}
+
+/* ---------- toast ---------- */
+let toastTimer = 0;
+function toast(msg, act, fn) {
+  const t = $("#toast");
+  t.innerHTML = "<span>" + esc(msg) + "</span>" + (act ? '<button type="button">' + esc(act) + "</button>" : "");
+  t.hidden = false;
+  if (act) t.querySelector("button").onclick = () => { fn(); t.hidden = true; };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, act ? 6000 : 3500);
+}
+
+/* ---------- rendering ---------- */
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+function render() {
+  const nEdits = editedItems().length + answeredQs().length;
+  const m = S.meta;
+  $("#sync").innerHTML = m
+    ? esc("Seeded from master-resume.md at " + (m.seedCommit || "?")) + (S.canWrite ? "" : ' <span class="ro">View only</span>')
+    : esc(S.failed ? "Not connected" : "Connecting to the board");
+  const openQ = [...S.qs.values()].map((q) => curQ(q.id)).filter((q) => q.status === "open").length + askItems().filter((d) => isBlank(d) && !isEdited(d)).length;
+  $("#nq").textContent = S.gotItems ? String(openQ || "") : "";
+  $("#nc").textContent = nEdits ? String(nEdits) : "";
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-current", b.dataset.view === S.view ? "page" : "false"));
+  $("#add").disabled = !S.canWrite || !S.db;
+  const main = $("#main");
+  const keepScroll = main.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA";
+  if (keepScroll) { updateCounts(); renderSide(); return; }
+  if (S.failed) main.innerHTML = stateHTML();
+  else if (!S.gotItems) main.innerHTML = S.slow ? stateHTML() : '<div class="state" aria-busy="true"><p>Loading the master résumé.</p></div>' + '<div class="skel"></div>'.repeat(8);
+  else if (!S.items.size) main.innerHTML = '<div class="state"><h2>The board has no lines yet</h2><p>Ask Claude to seed it from master-resume.md with the master-board skill.</p></div>';
+  else if (S.view === "questions") main.innerHTML = questionsHTML();
+  else if (S.view === "changes") main.innerHTML = changesHTML();
+  else { renderFacts(main); renderSide(); return; }
+  main.dataset.view = "";
+  autosizeAll(main);
+  renderSide();
+}
+/* Rebuilding the whole list under a pointer swallows clicks, so when the same rows are on screen
+   in the same order, only the rows whose markup changed are replaced. */
+let factsKey = "", rowHtml = new Map();
+function renderFacts(main) {
+  const rows = new Map();
+  const html = factsHTML(rows);
+  const key = [...rows.keys()].join("|");
+  let patched = main.dataset.view === "facts" && key === factsKey;
+  if (patched) {
+    for (const [id, h] of rows) {
+      if (rowHtml.get(id) === h) continue;
+      const el = main.querySelector('[data-id="' + CSS.escape(id) + '"]');
+      if (!el) { patched = false; break; }
+      el.outerHTML = h;
+    }
+  }
+  if (patched) updateCounts(); else main.innerHTML = html;
+  main.dataset.view = "facts"; factsKey = key; rowHtml = rows;
+}
+function stateHTML() {
+  if (S.failed === "nodb") return '<div class="state"><h2>The board\'s data isn\'t available here</h2><p>Open this page on claude.ai while signed in to edit the master résumé.</p></div>';
+  if (S.failed) return '<div class="state"><h2>The board stopped loading</h2><p>' + esc(S.failed) + '</p><p>Reload the page to try again.</p></div>';
+  return '<div class="state"><h2>Can\'t reach the board\'s data yet</h2><p>It will load once the connection comes back.</p></div>';
+}
+function updateCounts() {
+  const counts = laneCounts();
+  document.querySelectorAll(".ghl small").forEach((el) => { el.textContent = counts[el.dataset.l] || 0; });
+}
+function laneCounts() {
+  const c = {}; for (const L of LANES) c[L] = 0;
+  for (const id of S.items.keys()) { const d = cur(id); if (d && d.fact && !d.removed) for (const L of d.lanes || []) c[L]++; }
+  return c;
+}
+
+function factsHTML(out) {
+  const counts = laneCounts(); const names = laneNames();
+  let h = '<div class="gh"><span class="ghf">Line</span><span class="ghl">' + LANES.map((L) => '<b title="' + esc(names[L]) + '">' + L + '<small data-l="' + L + '">' + counts[L] + "</small></b>").join("") + '</span><span class="ghs">Used</span></div>';
+  const all = [...S.items.keys()].map(cur).filter(Boolean).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const byGroup = {};
+  for (const d of all) (byGroup[d.group] = byGroup[d.group] || []).push(d);
+  const groups = GROUP_ORDER.concat(((S.meta && S.meta.groups) || []).map((g) => g.id).filter((g) => !GROUP_ORDER.includes(g)));
+  for (const g of groups) {
+    const rows = byGroup[g]; if (!rows || !rows.length) continue;
+    if (g === "experience") {
+      for (const r of (S.meta && S.meta.roles) || []) {
+        const mine = rows.filter((d) => d.role === r.id); if (!mine.length) continue;
+        h += '<section class="sec"><h2 class="rh"><span class="co">' + esc(r.company) + '</span><span class="meta">' + esc([r.title, r.dates].filter(Boolean).join(" · ")) + "</span></h2>" + rowsHTML(mine, true, out) + "</section>";
+      }
+      const orphan = rows.filter((d) => !roleOf(d.role));
+      if (orphan.length) h += '<section class="sec"><h2 class="rh">Other experience</h2>' + rowsHTML(orphan, true, out) + "</section>";
+    } else {
+      let meta = "";
+      if (g === "education") { const r = roleOf("education"); if (r) meta = [r.company, r.title].filter(Boolean).join(" · "); }
+      h += '<section class="sec"><h2 class="rh"><span class="co">' + esc(groupTitle(g)) + '</span>' + (meta ? '<span class="meta">' + esc(meta) + "</span>" : "") + "</h2>" + rowsHTML(rows, false, out) + "</section>";
+    }
+  }
+  return h;
+}
+function subKey(d) {
+  if (d.kind === "tsenta") return "Tsenta bullet";
+  if (d.kind === "fact" && d.group === "experience") return d.block || (d.added ? "New facts" : "More facts");
+  if (d.kind === "field" && d.group === "experience") return "Details";
+  return "";
+}
+function rowsHTML(rows, subs, out) {
+  let h = '<div class="rows">', last = null;
+  for (const d of rows) {
+    if (subs) { const k = subKey(d); if (k && k !== last) { h += '<div class="sub">' + esc(k) + "</div>"; } last = k; }
+    const r = rowHTML(d);
+    if (out && d.mode !== "readonly") out.set(d.id, r);
+    h += r;
+  }
+  return h + "</div>";
+}
+function rowHTML(d) {
+  if (d.mode === "readonly") return '<div class="sub">' + esc(d.label || d.text) + "</div>";
+  const blank = isBlank(d); const edited = isEdited(d);
+  const cls = ["gr"];
+  if (blank && !d.removed) cls.push("bl");
+  if (d.removed) cls.push("rm");
+  if (S.open === d.id) cls.push("sel");
+  if (!d.lanesAllowed) cls.push("nolanes");
+  if (d.kind === "tool") cls.push("tool");
+  const dot = d.kind === "tool" ? (d.ok ? "ok" : "no") : blank ? "bl" : d.status === "confirmed" ? "ok" : d.status === "needs" ? "nd" : "no";
+  const tag = d.removed ? '<span class="tag rmv">Removed</span>' : d.added ? '<span class="tag">New</span>' : edited ? '<span class="tag">Changed</span>' : "";
+  let body;
+  if (d.kind === "tool") body = esc(d.used) + ' <span class="arr">→</span> ' + esc(d.claim || "nothing to claim") + (d.ok ? ' <span class="okc">OK to claim</span>' : "");
+  else if (blank) body = '<span class="blk">' + esc(d.label || d.hint || "Empty line") + "</span>";
+  else body = (d.label && d.kind !== "tsenta" ? '<span class="lb">' + esc(d.label) + ":</span> " : "") + esc(d.text);
+  const names = laneNames();
+  const lanes = d.lanesAllowed
+    ? '<span class="gl" role="group" aria-label="Lanes">' + LANES.map((L) => { const on = (d.lanes || []).includes(L); return '<button type="button" class="lt' + (on ? " on" : "") + '" data-lane="' + L + '" aria-pressed="' + on + '" title="' + esc(names[L]) + '"' + (S.canWrite && !d.removed ? "" : " disabled") + ">" + L + "</button>"; }).join("") + "</span>"
+    : '<span class="gl"></span>';
+  const used = d.fact || d.group === "skills" ? (blank ? "–" : String(d.usedCount || 0)) : "";
+  return '<div class="' + cls.join(" ") + '" data-id="' + esc(d.id) + '"><button type="button" class="gt" data-open="' + esc(d.id) + '"><span class="dot ' + dot + '"></span>' + tag + body + "</button>" + lanes + '<span class="gu">' + used + "</span></div>";
+}
+
+function questionsHTML() {
+  const qs = [...S.qs.keys()].map(curQ).filter(Boolean);
+  const asks = askItems().filter((d) => isBlank(d) || isEdited(d));
+  const open = [];
+  for (const q of qs) if (q.status === "open") open.push({k: "q", id: q.id, p: q.priority == null ? 2 : q.priority, o: q.order || 0, q});
+  for (const d of asks) if (isBlank(d) || (d.status !== "removed" && !d.removed && pend.items[d.id])) open.push({k: "i", id: d.id, p: (d.ask && d.ask.priority) == null ? 2 : d.ask.priority, o: 100 + (d.order || 0), d});
+  open.sort((a, b) => a.p - b.p || a.o - b.o);
+  let h = '<div class="state" style="padding-bottom:6px"><h2>' + (open.length ? open.length + (open.length === 1 ? " open question" : " open questions") : "No open questions") + "</h2><p>" + (open.length ? "The most useful ones come first. Answers wait under Changes until Claude folds them into the file." : "New ones appear here when a draft finds a gap.") + "</p></div>";
+  h += '<div class="list">';
+  for (const x of open) h += x.k === "q" ? qCard(x.q) : askCard(x.d);
+  h += "</div>";
+  const filledAsks = askItems().filter((d) => !isBlank(d) && isEdited(d) && !pend.items[d.id]);
+  const done = qs.filter((q) => q.status === "answered" || q.status === "skipped" || q.status === "folded");
+  if (done.length || filledAsks.length) {
+    h += '<div class="state" style="padding-bottom:6px"><h2>Answered and skipped</h2></div><div class="list">';
+    for (const q of done) h += '<div class="done"><span><b>' + esc(q.label || q.prompt) + "</b> · " + esc(q.status === "skipped" ? "Skipped" : q.status === "folded" ? "In the file" : clean(q.answer)) + "</span>" + (q.status === "folded" ? "" : '<button type="button" class="lnk" data-reopen="' + esc(q.id) + '">Reopen</button>') + "</div>";
+    for (const d of filledAsks) h += '<div class="done"><span><b>' + esc(d.label || "Line") + "</b> · " + esc(d.text) + '</span><button type="button" class="lnk" data-open="' + esc(d.id) + '">Edit</button></div>';
+    h += "</div>";
+  }
+  return h;
+}
+function whoOf(roleId) { if (!roleId) return "General"; const r = roleOf(roleId); return r ? r.company : roleId; }
+function answerField(id, label, value, placeholder) {
+  const empty = !clean(value);
+  return '<label class="fld' + (empty ? " empty" : "") + '"><span class="nl">' + esc(label) + '</span><textarea id="' + esc(id) + '" rows="2" placeholder="' + esc(placeholder || "") + '"' + (S.canWrite ? "" : " disabled") + ">" + esc(value || "") + "</textarea>" + CHK + "</label>";
+}
+function qCard(q) {
+  const pills = (q.sources || []).map((s) => '<span class="pill">' + esc(s) + "</span>").join("") + (q.unlocks ? '<span class="pill un">Unlocks ' + esc(q.unlocks) + "</span>" : "");
+  return '<article class="card" data-q="' + esc(q.id) + '"><div class="who">' + esc(whoOf(q.goesUnder)) + '</div><p class="q">' + esc(q.prompt) + "</p>" + (q.context ? '<p class="ctx">' + esc(q.context) + "</p>" : "") + (pills ? '<div class="pills">' + pills + "</div>" : "") +
+    answerField("qa-" + q.id, "Your answer", q.answer, q.hint || "Write it the way you'd say it") +
+    '<div class="acts"><button type="button" class="btn" data-skip="' + esc(q.id) + '"' + (S.canWrite ? "" : " disabled") + '>Skip</button><button type="button" class="btn pri" data-save="' + esc(q.id) + '"' + (S.canWrite ? "" : " disabled") + ">Save answer</button></div></article>";
+}
+function askCard(d) {
+  const r = d.role ? whoOf(d.role) : groupTitle(d.group);
+  const pills = d.unlocks ? '<div class="pills"><span class="pill un">Unlocks ' + esc(d.unlocks) + "</span></div>" : "";
+  return '<article class="card" data-ask="' + esc(d.id) + '"><div class="who">' + esc(r) + '</div><p class="q">' + esc(d.label || "Fill this in") + "</p>" + (d.ask && d.ask.context ? '<p class="ctx">' + esc(d.ask.context) + "</p>" : "") + pills +
+    answerField("ia-" + d.id, d.label || "Your answer", d.text, d.hint || "") + "</article>";
+}
+
+function changesHTML() {
+  const eds = editedItems().sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || (a.order || 0) - (b.order || 0));
+  const ans = answeredQs();
+  const n = eds.length + ans.length;
+  let h = '<div class="state" style="padding-bottom:6px"><h2>' + (n ? n + (n === 1 ? " change" : " changes") + " to fold" : "Nothing to fold") + "</h2><p>" + (n ? "Claude folds these into master-resume.md and facts.yaml, then shows you the diff before anything is committed." : "Edits, tags and answers you make here are listed until Claude folds them into the files.") + "</p></div>";
+  if (eds.length) {
+    h += '<div class="list">';
+    for (const d of eds) {
+      const s = d.seed || {}; const bits = [];
+      if (d.removed) bits.push("Removed");
+      if (d.added) bits.push("New fact");
+      if (d.kind === "tool") { if (clean(d.claim) !== clean(s.claim)) bits.push("Claim changed"); if (!!d.ok !== !!s.ok) bits.push(d.ok ? "OK to claim" : "Not OK to claim"); }
+      if (d.kind !== "tool" && !d.added && (d.status || null) !== (s.status || null) && clean(d.text) && clean(s.text)) bits.push(d.status === "needs" ? "Needs detail" : "Confirmed");
+      if (d.lanesAllowed && !same(d.lanes, s.lanes)) bits.push("Lanes: " + ((d.lanes || []).join(", ") || "none"));
+      if (d.fact && !!d.keep !== !!s.keep) bits.push(d.keep ? "Keep on every résumé" : "Not kept");
+      if (d.fact && !same(d.keywords, s.keywords)) {
+        const a = (d.keywords || []).filter((k) => !(s.keywords || []).includes(k)), r = (s.keywords || []).filter((k) => !(d.keywords || []).includes(k));
+        bits.push("Keywords" + (a.length ? " +" + a.join(", +") : "") + (r.length ? " −" + r.join(", −") : ""));
+      }
+      if (d.fact && !same(d.alt, s.alt)) bits.push((d.alt || []).length + ((d.alt || []).length === 1 ? " other wording" : " other wordings"));
+      const textChanged = d.kind !== "tool" && clean(d.text) !== clean(s.text);
+      h += '<article class="card ch"><div class="who">' + esc(sourceLabel(d)) + (d.label && d.kind !== "tsenta" ? " · " + esc(d.label) : "") + "</div>" +
+        (d.removed ? '<p class="was">' + esc(d.kind === "tool" ? d.used + " → " + (d.claim || "") : d.text || d.label) + "</p>"
+          : d.added ? '<p class="now">' + esc(d.text) + "</p>"
+          : (textChanged && clean(s.text) ? '<p class="was"><span class="lbl">Was</span>' + esc(s.text) + "</p>" : "") +
+            (textChanged ? '<p class="now"><span class="lbl">' + (clean(s.text) ? "Now" : "Filled") + "</span>" + esc(d.text || "(empty)") + "</p>" : '<p class="now">' + esc(d.kind === "tool" ? d.used + " → " + (d.claim || "") : d.text || d.label) + "</p>")) +
+        (bits.length ? '<div class="pills">' + bits.map((b) => '<span class="pill">' + esc(b) + "</span>").join("") + "</div>" : "") +
+        '<div class="acts"><button type="button" class="btn" data-open="' + esc(d.id) + '">Open</button><button type="button" class="btn warn" data-revert="' + esc(d.id) + '"' + (S.canWrite ? "" : " disabled") + ">" + (d.added ? "Delete" : "Undo") + "</button></div></article>";
+    }
+    h += "</div>";
+  }
+  if (ans.length) {
+    h += '<div class="state" style="padding-bottom:6px"><h2>Answers</h2></div><div class="list">';
+    for (const q of ans) h += '<article class="card ch"><div class="who">' + esc(whoOf(q.goesUnder)) + " · " + esc(q.label || "Answer") + '</div><p class="ctx">' + esc(q.prompt) + '</p><p class="now">' + esc(q.answer) + '</p><div class="acts"><button type="button" class="btn warn" data-reopen="' + esc(q.id) + '"' + (S.canWrite ? "" : " disabled") + ">Undo</button></div></article>";
+    h += "</div>";
+  }
+  return h;
+}
+
+function renderSide() {
+  const side = $("#side");
+  if (!S.gotItems) { side.innerHTML = ""; return; }
+  const counts = laneCounts(); const names = laneNames();
+  const all = [...S.items.keys()].map(cur).filter((d) => d && !d.removed);
+  const facts = all.filter((d) => d.fact);
+  const untagged = facts.filter((d) => !(d.lanes || []).length).length;
+  const blanks = all.filter((d) => isBlank(d) && d.mode !== "readonly").length;
+  const needs = all.filter((d) => d.status === "needs").length;
+  side.innerHTML = "<h2>Lanes</h2><ul class=\"legend\">" + LANES.map((L) => "<li><b>" + L + "</b>" + esc(names[L]) + "<em>" + counts[L] + "</em></li>").join("") + "</ul>" +
+    '<div class="tally"><span><b>' + facts.length + "</b> facts, <b>" + untagged + "</b> with no lane yet</span><span><b>" + blanks + "</b> blank lines to fill</span><span><b>" + needs + "</b> " + (needs === 1 ? "line needs" : "lines need") + " more detail</span></div>";
+}
+
+/* ---------- inspector ---------- */
+function renderInsp() {
+  const el = $("#insp");
+  if (!S.open) { el.innerHTML = ""; return; }
+  if (S.open === "new") { el.innerHTML = newHTML(); autosizeAll(el); return; }
+  const d = cur(S.open);
+  if (!d) { closeInsp(); return; }
+  const y = el.scrollTop;
+  el.innerHTML = inspHTML(d);
+  autosizeAll(el);
+  el.scrollTop = y;
+}
+function inspHTML(d) {
+  const dis = S.canWrite && !d.removed ? "" : " disabled";
+  let h = '<div class="ih"><span class="src">' + esc(sourceLabel(d)) + '</span><button type="button" class="x" data-close>Close</button></div>';
+  if (d.removed) h += '<p class="note">Removed. It leaves master-resume.md at the next fold. <button type="button" class="lnk" data-unremove="' + esc(d.id) + '">Undo</button></p>';
+  if (d.kind === "tool") {
+    h += '<div class="fld dis"><span class="nl">You used</span><div class="ro-v">' + esc(d.used) + "</div></div>";
+    h += '<label class="fld' + (clean(d.claim) ? "" : " empty") + '"><span class="nl">You may also claim</span><textarea id="f-claim" rows="1"' + dis + ">" + esc(d.claim) + "</textarea>" + CHK + "</label>";
+    h += '<div class="grp"><span class="nl">Claim</span><button type="button" class="swrow" role="switch" id="f-ok" aria-checked="' + !!d.ok + '"' + dis + '><span class="sw"></span><span>OK to claim these</span></button></div>';
+    if (d.strength || d.why) h += '<p class="note">' + esc([d.strength, d.why].filter(Boolean).join(": ")) + "</p>";
+  } else {
+    const empty = isBlank(d);
+    const ph = empty ? (d.hint || "") : "";
+    h += '<label class="fld' + (empty ? " empty" : "") + '"><span class="nl">' + esc(fieldLabel(d)) + '</span><textarea id="f-text" rows="2" placeholder="' + esc(ph) + '"' + dis + ">" + esc(d.text) + "</textarea>" + CHK + "</label>";
+    if (!empty && d.hint && !/^confirm\.?$/i.test(d.hint)) h += '<p class="note">' + esc(d.hint.replace(/^confirm[.;:,]?\s*/i, "")) + "</p>";
+    if (d.statusLocked) h += '<p class="note">From your Tsenta profile, so it stays confirmed. Each sentence ends with a full stop and the next starts with a capital.</p>';
+    if (d.lanesAllowed) h += lanesSeg(d, dis);
+    if (hasStatus(d)) h += '<div class="grp"><span class="nl">Status</span><div class="seg" role="group"><button type="button" class="' + (d.status === "confirmed" ? "on ok" : "") + '" data-status="confirmed" aria-pressed="' + (d.status === "confirmed") + '"' + dis + '>Confirmed</button><button type="button" class="' + (d.status === "needs" ? "on nd" : "") + '" data-status="needs" aria-pressed="' + (d.status === "needs") + '"' + dis + ">Needs detail</button></div></div>";
+    if (d.fact) h += factExtras(d, dis);
+  }
+  if ((d.usedIn || []).length) {
+    const u = d.usedIn;
+    h += '<ul class="used">' + u.slice(0, 3).map((x) => "<li><b>" + esc(x.doc) + "</b><span>" + esc(clip(x.text, 110)) + "</span></li>").join("") +
+      (u.length > 3 ? "<li><b>+ " + (u.length - 3) + " more</b><span>" + esc([...new Set(u.slice(3).map((x) => x.doc.split(" · ")[0]))].join(", ")) + "</span></li>" : "") + "</ul>";
+  }
+  h += '<div class="acts"><button type="button" class="btn warn" data-remove="' + esc(d.id) + '"' + (S.canWrite && !d.removed && d.mode !== "readonly" ? "" : " disabled") + ">" + (d.added ? "Delete" : "Remove") + '</button><button type="button" class="btn pri" data-close>Done</button></div>';
+  return h;
+}
+function clip(s, n) { s = clean(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+function lanesSeg(d, dis) {
+  const names = laneNames();
+  return '<div class="grp"><span class="nl">Lanes</span><div class="seg" role="group">' + LANES.map((L) => { const on = (d.lanes || []).includes(L); return '<button type="button" class="' + (on ? "on" : "") + '" data-ilane="' + L + '" aria-pressed="' + on + '" title="' + esc(names[L]) + '"' + dis + ">" + L + "</button>"; }).join("") + "</div></div>";
+}
+/* Keep, keywords and other wordings: the controls round 2 of the layout board compares. */
+function factExtras(d, dis) {
+  let h = '<div class="grp"><span class="nl">Keep</span><button type="button" class="swrow" role="switch" id="f-keep" aria-checked="' + !!d.keep + '"' + dis + '><span class="sw"></span><span>On every résumé for this role</span></button></div>';
+  const kws = d.keywords || [];
+  h += '<label class="fld kwf' + (kws.length ? "" : " empty") + '"><span class="nl">Keywords</span><span class="kw">' + kws.map((k) => '<span class="chip">' + esc(k) + '<button type="button" class="cx" data-kwdel="' + esc(k) + '" aria-label="Remove ' + esc(k) + '"' + dis + ">" + X_ICON + "</button></span>").join("") +
+    '<input id="f-kw" type="text" placeholder="Add a keyword" autocomplete="off"' + dis + "></span></label>";
+  const drafts = S.altDraft[d.id] || (d.alt || []).slice();
+  S.altDraft[d.id] = drafts;
+  drafts.forEach((t, i) => { h += altField(d, i, t, dis); });
+  h += '<label class="fld alt empty"><span class="nl">Other wording</span><textarea id="f-alt-new" rows="1" placeholder="Same facts and numbers, said another way"' + dis + "></textarea>" + CHK + "</label>";
+  return h;
+}
+function extraNumbers(d, t) { const have = numbersIn(d.text); return [...numbersIn(t)].filter((n) => !have.has(n)); }
+function altProblem(d, t) {
+  if (!clean(t)) return "";
+  const extra = extraNumbers(d, t);
+  return !extra.length ? "" : extra.join(" and ") + (extra.length === 1 ? " isn't" : " aren't") + " in the fact";
+}
+/* Draws a wavy underline under each number the fact doesn't have, behind the textarea's own text. */
+function mirrorHTML(d, t) {
+  const extra = new Set(extraNumbers(d, t));
+  let out = "", last = 0;
+  String(t).replace(/\d[\d,]*(?:\.\d+)?/g, (m, at) => {
+    const before = t[at - 1] || "";
+    if (/[A-Za-z]/.test(before) || !extra.has(m.replace(/,/g, ""))) return m;
+    out += esc(t.slice(last, at)) + "<mark>" + esc(m) + "</mark>"; last = at + m.length; return m;
+  });
+  return out + esc(t.slice(last)) + "\n";
+}
+function altLabel(bad) { return "Other wording" + (bad ? ' <span class="em">· ' + esc(bad) + "</span>" : ""); }
+function altField(d, i, t, dis) {
+  const bad = altProblem(d, t);
+  return '<label class="fld alt has' + (bad ? " err" : "") + '" data-alt="' + i + '"><span class="nl">' + altLabel(bad) + '</span><div class="mir" aria-hidden="true">' + mirrorHTML(d, t) + '</div><textarea id="f-alt-' + i + '" rows="1"' + dis + (bad ? ' aria-invalid="true"' : "") + ">" + esc(t) + '</textarea><button type="button" class="clr" data-altdel="' + i + '" aria-label="Delete this wording"' + dis + ">" + X_ICON + "</button></label>";
+}
+function saveAlts(id) {
+  const d = cur(id); const drafts = S.altDraft[id] || [];
+  const good = drafts.map(clean).filter((t) => t && !altProblem(d, t));
+  if (!same(good, d.alt)) queue("items", id, {alt: good}, 600);
+}
+function newHTML() {
+  const nd = S.newDraft || (S.newDraft = {role: (((S.meta && S.meta.roles) || []).find((r) => !r.education) || {}).id || "", text: "", lanes: new Set()});
+  const roles = ((S.meta && S.meta.roles) || []).filter((r) => !r.education);
+  let h = '<div class="ih"><span class="src">New fact</span><button type="button" class="x" data-close>Close</button></div>';
+  h += '<label class="fld"><span class="nl">Under</span><select id="n-role">' + roles.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === nd.role ? " selected" : "") + ">" + esc(r.company) + "</option>").join("") + "</select>" + CARET + "</label>";
+  h += '<label class="fld' + (clean(nd.text) ? "" : " empty") + '"><span class="nl">Fact</span><textarea id="n-text" rows="3" placeholder="One thing you did, with its real numbers">' + esc(nd.text) + "</textarea>" + CHK + "</label>";
+  h += '<div class="grp"><span class="nl">Lanes</span><div class="seg" role="group">' + LANES.map((L) => '<button type="button" class="' + (nd.lanes.has(L) ? "on" : "") + '" data-nlane="' + L + '" aria-pressed="' + nd.lanes.has(L) + '" title="' + esc(laneNames()[L]) + '">' + L + "</button>").join("") + "</div></div>";
+  h += '<p class="note">Keywords, keep and other wordings can be set once it\'s added.</p>';
+  h += '<div class="acts"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" id="n-add"' + (clean(nd.text) ? "" : " disabled") + ">Add fact</button></div>";
+  return h;
+}
+function openInsp(id, replace) {
+  const wasOpen = !!S.open;
+  S.open = id;
+  const el = $("#insp");
+  el.hidden = false;
+  document.body.classList.add("sheet");
+  renderInsp();
+  requestAnimationFrame(() => el.classList.add("in"));
+  const hash = "#edit-" + (id === "new" ? "new" : id);
+  if (location.hash !== hash) {
+    if (wasOpen || replace) history.replaceState(null, "", hash);
+    else { history.pushState(null, "", hash); S.pushed = true; }
+  }
+  schedule();
+  const ta = el.querySelector(id === "new" ? "#n-text" : "#f-text");
+  if (ta && matchMedia("(min-width:900px)").matches) setTimeout(() => { ta.focus({preventScroll: true}); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+}
+function closeInsp(fromHash) {
+  if (!S.open) return;
+  if (S.open !== "new") { const id = S.open; for (const c of ["items"]) if (pend[c][id]) flush(c, id); delete S.altDraft[id]; }
+  S.open = null;
+  const el = $("#insp");
+  el.classList.remove("in");
+  document.body.classList.remove("sheet");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(min-width:900px)").matches;
+  const done = () => { if (!S.open) { el.hidden = true; el.innerHTML = ""; } };
+  reduce ? done() : setTimeout(done, 240);
+  if (!fromHash) {
+    if (S.pushed) { S.pushed = false; history.back(); }
+    else history.replaceState(null, "", "#" + S.view);
+  }
+  schedule();
+}
+function autosize(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+function autosizeAll(root) { root.querySelectorAll("textarea").forEach(autosize); }
+
+/* ---------- events ---------- */
+function setView(v) {
+  if (S.open) closeInsp(true);
+  S.view = v;
+  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  S.pushed = false;
+  render();
+  scrollTo({top: 0});
+}
+document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view); });
+$("#scrim").addEventListener("click", () => closeInsp());
+$("#add").addEventListener("click", () => { if (S.view !== "facts") setView("facts"); openInsp("new"); });
+
+$("#main").addEventListener("click", (e) => {
+  const lane = e.target.closest("[data-lane]");
+  if (lane) { const row = lane.closest("[data-id]"); toggleLane(row.dataset.id, lane.dataset.lane); return; }
+  const op = e.target.closest("[data-open]");
+  if (op) { if (S.view !== "facts") { S.view = "facts"; history.replaceState(null, "", "#facts"); render(); } openInsp(op.dataset.open); return; }
+  const sv = e.target.closest("[data-save]");
+  if (sv) { const ta = document.getElementById("qa-" + sv.dataset.save); qSave(sv.dataset.save, ta ? ta.value : null); return; }
+  const sk = e.target.closest("[data-skip]");
+  if (sk) { queue("questions", sk.dataset.skip, {status: "skipped"}, 0); return; }
+  const ro = e.target.closest("[data-reopen]");
+  if (ro) { queue("questions", ro.dataset.reopen, {status: "open"}, 0); return; }
+  const rv = e.target.closest("[data-revert]");
+  if (rv) { revert(rv.dataset.revert); return; }
+});
+$("#main").addEventListener("input", (e) => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  autosize(t);
+  t.closest(".fld").classList.toggle("empty", !clean(t.value));
+  if (t.id.startsWith("qa-")) qDraft(t.id.slice(3), t.value);
+  else if (t.id.startsWith("ia-")) setText(t.id.slice(3), t.value);
+});
+$("#main").addEventListener("focusout", (e) => { if (e.target.tagName === "TEXTAREA") setTimeout(schedule, 0); });
+
+$("#insp").addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.closest("[data-close]")) { closeInsp(); return; }
+  if (S.open === "new") {
+    const nl = t.closest("[data-nlane]");
+    if (nl) { const L = nl.dataset.nlane; S.newDraft.lanes.has(L) ? S.newDraft.lanes.delete(L) : S.newDraft.lanes.add(L); renderInsp(); return; }
+    if (t.closest("#n-add")) { addFact(S.newDraft.role, S.newDraft.text, S.newDraft.lanes); return; }
+    return;
+  }
+  const id = S.open; const d = cur(id); if (!d) return;
+  const il = t.closest("[data-ilane]"); if (il) { toggleLane(id, il.dataset.ilane); setTimeout(renderInsp, 0); return; }
+  const st = t.closest("[data-status]"); if (st) { queue("items", id, {status: st.dataset.status}, 0); setTimeout(renderInsp, 0); return; }
+  if (t.closest("#f-keep")) { queue("items", id, {keep: !d.keep}, 300); setTimeout(renderInsp, 0); return; }
+  if (t.closest("#f-ok")) { queue("items", id, {ok: !d.ok}, 300); setTimeout(renderInsp, 0); return; }
+  const kd = t.closest("[data-kwdel]"); if (kd) { queue("items", id, {keywords: (d.keywords || []).filter((k) => k !== kd.dataset.kwdel)}, 300); setTimeout(renderInsp, 0); return; }
+  const ad = t.closest("[data-altdel]"); if (ad) { S.altDraft[id].splice(+ad.dataset.altdel, 1); saveAlts(id); renderInsp(); return; }
+  if (t.closest("[data-remove]")) { removeItem(id); return; }
+  if (t.closest("[data-unremove]")) { queue("items", id, {removed: false}, 0); setTimeout(renderInsp, 0); return; }
+});
+$("#insp").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.tagName === "TEXTAREA") { autosize(t); if (!t.closest(".alt.has")) t.closest(".fld").classList.toggle("empty", !clean(t.value)); }
+  if (S.open === "new") {
+    if (t.id === "n-text") { S.newDraft.text = t.value; $("#n-add").disabled = !clean(t.value); }
+    return;
+  }
+  const id = S.open;
+  if (t.id === "f-text") setText(id, t.value);
+  else if (t.id === "f-claim") queue("items", id, {claim: clean(t.value)}, 600);
+  else if (t.id === "f-alt-new") {
+    if (!clean(t.value)) return;
+    S.altDraft[id].push(t.value); saveAlts(id); renderInsp();
+    const n = document.getElementById("f-alt-" + (S.altDraft[id].length - 1));
+    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  } else if (t.id.startsWith("f-alt-")) {
+    const i = +t.id.slice(6); S.altDraft[id][i] = t.value;
+    const d = cur(id); const bad = altProblem(d, t.value); const f = t.closest(".fld");
+    f.classList.toggle("err", !!bad);
+    if (bad) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid");
+    f.querySelector(".nl").innerHTML = altLabel(bad);
+    f.querySelector(".mir").innerHTML = mirrorHTML(d, t.value);
+    saveAlts(id);
+  }
+});
+$("#insp").addEventListener("change", (e) => { if (e.target.id === "n-role") S.newDraft.role = e.target.value; });
+$("#insp").addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (t.id === "f-kw" && (e.key === "Enter" || e.key === ",")) {
+    e.preventDefault();
+    const k = clean(t.value.replace(/,/g, "")); if (!k) return;
+    const d = cur(S.open); const have = d.keywords || [];
+    if (!have.some((x) => x.toLowerCase() === k.toLowerCase())) queue("items", S.open, {keywords: have.concat([k])}, 300);
+    setTimeout(() => { renderInsp(); const n = $("#f-kw"); if (n) n.focus(); }, 0);
+  }
+  if (t.id === "f-kw" && e.key === "Backspace" && !t.value) {
+    const d = cur(S.open); const have = d.keywords || [];
+    if (have.length) { queue("items", S.open, {keywords: have.slice(0, -1)}, 300); setTimeout(() => { renderInsp(); const n = $("#f-kw"); if (n) n.focus(); }, 0); }
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.open && !e.target.closest(".kw")) closeInsp(); });
+
+function fromHash() {
+  const h = location.hash.replace(/^#/, "");
+  if (h.startsWith("edit-")) {
+    const id = h.slice(5);
+    if (id === "new" || S.items.has(id)) { if (S.view !== "facts") { S.view = "facts"; render(); } if (S.open !== id) openInsp(id, true); }
+    return;
+  }
+  if (S.open) closeInsp(true);
+  S.pushed = false;
+  if (["facts", "questions", "changes"].includes(h) && S.view !== h) { S.view = h; render(); }
+}
+addEventListener("hashchange", fromHash);
+
+/* ---------- boot ---------- */
+async function boot() {
+  const h = location.hash.replace(/^#/, "");
+  if (["facts", "questions", "changes"].includes(h)) S.view = h;
+  render();
+  const slow = setTimeout(() => { S.slow = true; render(); }, 10000);
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(slow); S.failed = "nodb"; render(); return; }
+  S.db = db;
+  try {
+    const user = await window.claude.use("user");
+    const can = user ? await user.can("data.write") : null;
+    if (can === false) S.canWrite = false;
+  } catch (e) { /* keep inputs; a refused write decides */ }
+  const fail = (e) => { clearTimeout(slow); if (e && e.code !== "unavailable") S.failed = (e && e.message) || "The connection to the board's data closed."; render(); };
+  db.doc("meta/board").onSnapshot((snap) => { S.meta = snap.exists ? snap.data() : null; schedule(); }, fail);
+  db.collection("items").limit(1000).onSnapshot((snap) => {
+    S.items = new Map(snap.docs.map((x) => [x.id, Object.assign({}, x.data(), {id: x.id})]));
+    settle("items", true);
+    S.gotItems = true; S.slow = false;
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    schedule();
+    if (location.hash.startsWith("#edit-") && !S.open) fromHash();
+  }, fail);
+  db.collection("questions").limit(1000).onSnapshot((snap) => {
+    S.qs = new Map(snap.docs.map((x) => [x.id, Object.assign({}, x.data(), {id: x.id})]));
+    settle("questions", true);
+    S.gotQs = true; schedule();
+  }, fail);
+}
+boot();
+})();
+</script>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="render" content="font={{ font_pt }}pt margin={{ margin_in }}in">
+<title>{{ name }} résumé</title>
+<style>
+  /* Layout chosen by the user on 2026-11-22 ("B, navy name row"); summary dropped on 2026-11-26 (plain chronological:
+     name row, Experience, Skills, Education). Rules: docs/specs/2026-11-20-writing-skills-design.md. */
+  @page { size: Letter; margin: {{ margin_in }}in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: {{ font_pt }}pt;
+    line-height: 1.18;
+    color: #1a1a1a;
+    text-align: left;
+  }
+  p { margin: 0; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16pt;
+    border-bottom: 1pt solid #1f3a5f;
+    padding-bottom: 3pt;
+    margin: 0 0 4pt 0;
+  }
+  .name { font-size: {{ (font_pt * 2.0) | round(1) }}pt; font-weight: bold; color: #1f3a5f; line-height: 1; }
+  .contact { text-align: right; font-size: {{ (font_pt - 0.5) | round(1) }}pt; color: #333; line-height: 1.25; }
+  .contact .ci { white-space: nowrap; }
+  .contact .sep { margin: 0 4pt; color: #777; }
+  h2 {
+    font-size: {{ (font_pt + 0.25) | round(2) }}pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1f3a5f;
+    border-bottom: 0.5pt solid #9aa7b8;
+    margin: 6pt 0 2.5pt 0;
+    padding-bottom: 1pt;
+  }
+  .role { margin: 0 0 3pt 0; break-inside: avoid; }
+  .role-head { display: flex; justify-content: space-between; gap: 12pt; }
+  .role-head .who { font-weight: bold; }
+  .role-head .when { white-space: nowrap; }
+  ul { margin: 0.5pt 0 0 0; padding-left: 11pt; }
+  li { margin: 0 0 0.5pt 0; }
+  .skills p { margin: 0 0 0.5pt 0; }
+  .skills .label { font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <p class="name">{{ name }}</p>
+  <div class="contact">
+    <p class="contact-line">{% for c in contact[:3] %}<span class="ci">{{ c }}</span>{% if not loop.last %}<span class="sep">·</span>{% endif %}{% endfor %}</p>
+    <p class="contact-line">{% for c in contact[3:] %}<span class="ci">{{ c }}</span>{% if not loop.last %}<span class="sep">·</span>{% endif %}{% endfor %}</p>
+  </div>
+</header>
+
+<h2>Experience</h2>
+{% for r in experience %}
+<div class="role">
+  <div class="role-head"><span><span class="who">{{ r.title }}</span>, {{ r.company }}</span><span class="when">{{ r.dates }}</span></div>
+  {% if r.bullets %}<ul>{% for b in r.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endfor %}
+
+<h2>Skills</h2>
+<div class="skills">
+{% for s in skills %}<p><span class="label">{{ s.label }}:</span> {{ s["items"] | join(", ") }}</p>
+{% endfor %}
+</div>
+
+<h2>Education</h2>
+{% for e in education %}
+<div class="role-head"><span><span class="who">{{ e.school }}</span>, {{ e.degree }}</span><span class="when">{{ e.dates }}</span></div>
+{% endfor %}
+</body>
+</html>
