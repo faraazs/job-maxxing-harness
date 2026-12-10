@@ -1,6 +1,6 @@
 ---
 name: writing-rules
-description: Use when writing or reviewing any résumé bullet, cover letter, application answer or other prose for this job search, and whenever text might read as AI-written (puffed-up words, "not just X but Y", generic openers and closers, -ing tails, em dashes).
+description: Use when writing or reviewing any résumé bullet, cover letter, application answer, email or other prose for this job search, and whenever text might read as AI-written (puffed-up words, "not just X but Y", generic openers and closers, -ing tails, em dashes, stated lessons, tidy wrap-ups, metaphors, long Claude-style sentences).
 ---
 
 # Writing rules
@@ -27,12 +27,26 @@ Never invent a number, name, scope or outcome to make a line concrete. Facts com
 | 8 | Stock openers ("I am writing to express my interest", "excited to apply") | One short line naming the role at most; the specific claim arrives by sentence two |
 | 9 | Stock closers ("I am confident…", "ideal fit", "strong fit", "I believe my…", "welcome the opportunity", "continued success", "In summary") | End on a concrete next step or one plain thanks |
 | 10 | Rule of three by habit; every bullet the same length; every sentence 15–20 words | Keep the items that are true; vary bullet counts and sentence lengths |
-| 11 | Em dashes | None: readers now take a single one as a sign of AI. Use commas, colons, semicolons or parentheses, and don't go commas-and-periods only |
+| 11 | Em dashes | None: readers now take a single one as a sign of AI. Use commas, colons, semicolons or a period, and don't go commas-and-periods only. Parentheses are fine once or twice; Claude overuses them (row 23) |
 | 12 | Résumé clichés: results-driven, detail-oriented, passionate, team player, proven track record, responsible for, utilized, spearheaded, orchestrated, championed, leverage, seamless | Cut, or replace with a plain verb (led, ran, built, wrote, cut, set up) |
 | 13 | Bold labels in bullets, bold in a letter, emoji, Title Case Headings | Short plain section labels; no bold in letters |
 | 14 | Restating the job ad back to the reader, citing it ("Your posting says…", "The job description asks for…"), or writing about the letter ("In this letter…") | Cut; say the thing itself ("Your customers are banks") and use the space for one story the résumé can't tell. At most one mention of the posting |
 | 15 | Enthusiasm and sincerity words: excited, thrilled, eager, drawn to, "what excites me", deeply, truly, genuinely | Cut the word and name the specific thing the interest is in |
 | 16 | Staged setups that announce a point before making it ("The part I'd start with is…", "The step that made it hold was…", "The result?", "Here's why"), and a neat one-line moral that ends a paragraph ("That is a conventions problem, and conventions are what my work came down to") | Make the point directly, or end the paragraph on the fact. At most one setup per letter |
+
+### Structure tells (StoryScope)
+
+From a study of 61,608 stories by humans and five models (UMD and Google DeepMind, 2026; numbers in `research/writing/storyscope-findings.md`). Words are only part of it: AI text also has a shape. These rows are about that shape.
+
+| # | Look for | Fix |
+|---|---|---|
+| 17 | Saying what the story meant: "That taught me…", "That's why I…", "This is what…", "what it came down to", "at its core". AI narrators state the lesson in 76% of stories, humans in 52% | Stop on the fact. The reader draws the lesson. A sentence whose only job is to explain the one before it goes |
+| 18 | A growth arc: "I learned", "I realized", "it made me a better…", "since then I've always…" | Say what you did differently next time, as an action with its result, or cut |
+| 19 | A tidy wrap-up: a closing paragraph that sums up the letter, ties every thread off, or restates the fit | End on the last concrete fact plus one plain line (availability, a thanks). Loose ends are fine |
+| 20 | Every paragraph bent back to one theme ("fit", "the same instinct", "which is exactly what you need") | Let each fact stand on its own. Don't add connective tissue that tells the reader how pieces relate |
+| 21 | Metaphor and extended conceits: north star, bridge the gap, engine, DNA, muscle, journey, fuel, spark, "at the heart of"; a figure carried across sentences | Use the literal words. Business writing needs no figures of speech |
+| 22 | One earnest register throughout; trait labels ("I'm a natural problem-solver", "I thrive in…", "at heart"); feelings told through the body ("lit me up") | Write how the candidate talks: contractions, plain words, real tool and company names, a dry aside if it's theirs. Show the trait through what they did |
+| 23 | Claude's own fingerprint: most sentences 21 to 35 words, stacked subordinate clauses, frequent parenthetical asides, abstract nouns, summary in place of a moment, and every paragraph the same weight | Most sentences under 20 words, one idea each. At most two asides. Concrete nouns. Give one moment real detail (what was on the screen, who asked, what number moved) and keep the rest short |
 
 **Not tells in a résumé:** subjectless past-tense bullets, fragments without articles, repeating plain verbs ("Built… Built…"), a trailing clause that carries a number, short section labels.
 
@@ -45,4 +59,4 @@ Never invent a number, name, scope or outcome to make a line concrete. Facts com
 
 Don't fix generic content by swapping phrases. If the paragraph is still generic after the lint passes, it needs a fact or it needs to go.
 
-Sources and licence: see [NOTICE.md](NOTICE.md). Full research: `research/writing/anti-ai-prose-rules.md`.
+Sources and licence: see [NOTICE.md](NOTICE.md). Full research: `research/writing/anti-ai-prose-rules.md` and `research/writing/storyscope-findings.md`.
