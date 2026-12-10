@@ -9,7 +9,7 @@ Checks: one page; font >= 10.5pt; every master-résumé role present with exact 
 dates; degree exact; every number traces to the master résumé's fact lines; no unapproved tool
 names; no bullet-examples.md text (shingle overlap, never printed); location line; profile.json
 (same keys and ids as the Tsenta base, salary = posting max, bullets = résumé bullets); cover letter
-lint; notes.md sections. Exit 1 on any FAIL.
+lint and clean-output; notes.md sections. Exit 1 on any FAIL.
 """
 import json, os, re, subprocess, sys
 from pathlib import Path
@@ -24,6 +24,8 @@ EXAMPLES = Path(os.environ.get("CHECK_EXAMPLES_PATH") or PROJECT / "profile" / "
 BASE_PROFILE = PROJECT / "resumes" / "base" / "tsenta-profile.json"
 sys.path.insert(0, str(PROJECT / ".claude" / "skills" / "writing-rules"))
 from lint import lint  # noqa: E402
+sys.path.insert(0, str(PROJECT / ".claude" / "skills" / "clean-output"))
+from clean import clean as clean_text  # noqa: E402
 sys.path.insert(0, str(PROJECT))
 from watcher.salary import salary_answer  # noqa: E402
 
@@ -397,6 +399,9 @@ def main():
     # 8. Résumé prose lint (tells only; length rules are the cover letter's)
     f, _ = lint(res_text, "resume")
     report("PASS" if not f else "FAIL", "résumé passes writing-rules lint", "; ".join(f[:5]))
+    _, ch, _ = clean_text(res_text, quotes=False, edges=False)
+    report("PASS" if not ch else "FAIL", "résumé text has no invisible or odd characters (clean-output)",
+           "; ".join(ch[:3]) + " (retype those characters in the YAML)" if ch else "")
 
     if not job:
         check_notes(target.with_name(target.stem + "-notes.md"), base_mode=True)
@@ -442,6 +447,9 @@ def main():
     if not skip_letter and letter_missing(target, cover):
         report("FAIL", "cover letter required by the application form (job.json letter: true): write cover-letter.txt")
     if cover:
+        _, ch, _ = clean_text(cover)
+        report("PASS" if not ch else "FAIL", "cover letter is clean (clean-output)",
+               "; ".join(ch[:4]) + f"; run: python3 .claude/skills/clean-output/clean.py {cover_p} --write" if ch else "")
         f, w = lint(cover, "cover", 150, 400)
         report("PASS" if not f else "FAIL", "cover letter passes writing-rules lint", "; ".join(f[:6]))
         for x in w:
