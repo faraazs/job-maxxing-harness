@@ -17,12 +17,12 @@ Steps:
 2. For each `PATCH <folder>` (a code-built draft is already there):
    - Read only that folder's `brief.md` and `tools/tailor/PATCH-RULES.md` (once). Don't open the skills or the master résumé for these; the one `grep` the rules allow before a domain stretch is fine.
    - Write `patch.yaml` in the folder, by those rules, with its `verdict` line: `apply`, `stretch` or `skip`, then the reason.
-   - When the brief's `## Cover letter` section says to write one, follow `.claude/skills/cover-letter/SKILL.md` and `shape.md` and write `cover-letter.txt`. The letter is the one case where a PATCH job reads more: the files that skill names (`.claude/skills/writing-rules/SKILL.md`, the résumé skill's `reference/facts.md` and `profile/master-resume.md`), each once per run. Run the skill's `lint.py` step on the letter and fix what it prints, WARN lines included, before step 4.
+   - When the brief's `## Cover letter` section says to write one, follow `.claude/skills/cover-letter/SKILL.md` and `shape.md` and write `cover-letter.txt`. The letter is the one case where a PATCH job reads more: the files that skill names (`.claude/skills/writing-rules/SKILL.md`, the résumé skill's `reference/facts.md` and `profile/master-resume.md`), each once per run. Run the skill's `clean.py` and `lint.py` steps on the letter and fix what they print, WARN lines included, before step 4.
 3. For each `SKILL <folder>`:
    - Read these once: `.claude/skills/resume-tailor/SKILL.md` and its `reference/` files, `.claude/skills/writing-rules/SKILL.md`, and `profile/master-resume.md`. If the folder's `job.json` has `"letter": true`, also read `.claude/skills/cover-letter/SKILL.md` and `shape.md`.
    - Follow the résumé skill in job mode. The folder, `posting.md`, `job.json` and a `notes.md` skeleton already exist. Use that folder. Take the lane, location line, work mode and salary from `job.json`, and fill in the skeleton's sections. Write the `## Fit verdict` line last, by the rules in the notes template: `apply`, `stretch` or `skip`, then the reason.
    - Fill the page once: ranked `candidates`, then `python3 tools/render/fill.py <folder>`.
-   - Write `cover-letter.txt` by the cover-letter skill only when `job.json` has `"letter": true`. Run the skill's `lint.py` step on it and fix what it prints, WARN lines included.
+   - Write `cover-letter.txt` by the cover-letter skill only when `job.json` has `"letter": true`. Run the skill's `clean.py` and `lint.py` steps on it and fix what they print, WARN lines included.
    - You don't need to run `check.py`; step 4 does.
 4. Run `python3 tools/tailor/run_batch.py finish <id> --restore-tree .`. It checks every folder, posts the finished ones, and prints the rest:
    - `FIX <folder>` with the failing lines: change only what they name (in `patch.yaml` for a PATCH folder), then run step 4 again.
