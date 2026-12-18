@@ -57,6 +57,14 @@ fresh_minutes: 60
 # alerts go at once, and the daily digest at digest_hour.
 email_every_s: 10800
 digest_hour: 20
+# Turn these off to get only the urgent emails (reach list, interviews, action needed, and the follow-up routine's
+# "Replied" and "Draft ready" notes): email_summary drops the summary of sends and low-priority notes, email_digest
+# drops the daily digest.
+email_summary: true
+email_digest: true
+# Replies the follow-up routine may send to real hiring companies a day (PUT /v1/mail/send). 0 keeps it to drafts
+# only. Sending is the person's call: the setup skill asks before raising it (15 is a sensible cap).
+reply_daily_cap: 0
 
 # Job sources beyond the polled company boards.
 feeds:

@@ -122,7 +122,7 @@ class RecordTest(unittest.TestCase):
         later = NOW + timedelta(hours=2)
         self.record([], Pushes(ok=False), now=later)
         st = fu.status(self.c, later)
-        self.assertEqual(st, {"last_run_at": db.iso(later), "handled_24h": 3, "drafts_24h": 1, "actions_24h": 1,
+        self.assertEqual(st, {"last_run_at": db.iso(later), "handled_24h": 3, "drafts_24h": 1, "replies_sent_24h": 0, "actions_24h": 1,
                               "pushed_24h": 0, "pending": 2})
 
 

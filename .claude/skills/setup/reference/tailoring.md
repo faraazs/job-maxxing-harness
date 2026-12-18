@@ -13,7 +13,7 @@ The watcher fires a claude.ai Claude Code routine once per batch.
 3. Copy the routine's fire URL and token into the host as `ROUTINE_FIRE_URL` and `ROUTINE_TOKEN`, and set `TAILOR_MODE=routine`.
 4. Prompt changes land when they merge to the branch the routine checks out.
 
-The same environment can run the optional routines: discovery (daily, message "Follow tools/cloud/discovery-prompt.md") and follow-up drafts (hourly, message "Follow tools/cloud/followup-prompt.md", with the Gmail and Google Calendar connectors). Limit each routine's tools to what its prompt names.
+The same environment can run the optional routines: discovery (daily, message "Follow tools/cloud/discovery-prompt.md") and follow-ups (hourly, message "Follow tools/cloud/followup-prompt.md", with the Gmail and Google Calendar connectors). Limit each routine's tools to what its prompt names.
 
 ## B. A worker on their own computer or server (`TAILOR_MODE=pull`)
 

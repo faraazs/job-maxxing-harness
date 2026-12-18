@@ -378,7 +378,7 @@ def _auth(headers, path, token, batch_token):
     """Batch routes, /v1/followups and the application mailbox (/v1/appmail/) take either token; every other /v1/ route
     takes the full token only."""
     h = headers.get("Authorization", "")
-    if (path.startswith("/v1/batches/") or path in ("/v1/followups", "/v1/boards/discovered")
+    if (path.startswith("/v1/batches/") or path in ("/v1/followups", "/v1/boards/discovered", "/v1/mail/send")
             or path.startswith("/v1/appmail/")) \
             and _bearer_ok(h, batch_token):
         return True
@@ -395,11 +395,11 @@ PRIVACY_HTML = """<!doctype html>
 postings that fit their search.</p>
 <h2>Privacy policy</h2>
 <p><b>Google account access.</b> The app asks for these Google permissions, and only from its owner's own Gmail
-accounts: sending email (Gmail <code>gmail.send</code>), used only to send alert emails from the owner's Gmail to the
-owner; and, on the mailbox the owner applies to jobs with, reading email (<code>gmail.readonly</code>) and saving drafts
-(<code>gmail.compose</code>). Those two are used only to read job mail sent to the owner and save reply drafts in that
-mailbox for the owner to review. The app never sends from that mailbox, and never changes or deletes email, contacts or
-other Google data.</p>
+accounts: sending email (Gmail <code>gmail.send</code>), used to send alert emails to the owner and, when the owner's
+assistant answers a recruiter, that reply; and, on the mailbox the owner applies to jobs with, reading email
+(<code>gmail.readonly</code>) and saving drafts and sending replies (<code>gmail.compose</code>). Those are used only to
+read job mail sent to the owner and to answer it, as a draft or, for real hiring companies, as a sent reply. The app
+never changes or deletes email, contacts or other Google data.</p>
 <p><b>What is stored.</b> OAuth refresh tokens, kept as encrypted environment variables on the app's server, and the
 public job postings the app has seen. Email is read when a reply draft is written and is not stored by the app; for
 rejections it keeps only the company, the role title and the date. No other personal data is collected.</p>
@@ -415,9 +415,10 @@ stops sending email and stops reading or drafting.</p>
 
 
 def make_server(db_path, token, port, batch_token=None, files_dir="/data/applications", policy="required_only",
-                master_path=None, push=None, appmail=None):
+                master_path=None, push=None, appmail=None, mainmail=None, reply_cap=15, tz="America/Chicago"):
     """push(title, body, priority) -> bool sends a phone push; without one, follow-up pushes wait as pending.
-    appmail is the application mailbox (watcher/appmail.py), or None when it isn't set up (its routes answer 503)."""
+    appmail is the application mailbox (watcher/appmail.py), or None when it isn't set up (its routes answer 503).
+    mainmail is the main Gmail (mail.Gmail), which PUT /v1/mail/send replies from; reply_cap is its daily brake."""
     if push is None:
         push = lambda title, body, priority: False  # noqa: E731
 
@@ -449,6 +450,42 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                 return self._json(200, fn(appmail))
             except AppMailError as e:
                 return self._send(e.status if 400 <= e.status < 600 else 502, str(e))
+
+        def _mail_send(self, body):
+            """A reply to a company from either mailbox, after outmail's checks: 400 names the rule a reply broke,
+            409 a thread already answered in the last 12 hours, 429 the day's cap, 503 a mailbox that isn't set up."""
+            from watcher import outmail
+            from watcher.appmail import AppMailError
+            try:
+                fields, why = outmail.validate_send(json.loads(body))
+            except ValueError:
+                fields, why = None, "body must be JSON"
+            if fields is None:
+                return self._send(400, why)
+            box = appmail if fields["mailbox"] == "app" else mainmail
+            if box is None:
+                return self._send(503, f"{fields['mailbox']} mailbox not set up")
+            now = datetime.now(timezone.utc)
+            conn = db.connect(db_path)
+            try:
+                if outmail.already_sent(conn, fields["thread"], now):
+                    return self._send(409, "a reply already went to this thread in the last 12 hours")
+                if outmail.sent_today(conn, now, tz) >= reply_cap:
+                    return self._send(429, "today's reply cap is used; leave a draft")
+                args = {k: fields[k] for k in ("to", "subject", "body", "cc")}
+                if fields["mailbox"] == "app":
+                    try:
+                        res = appmail.send(fields["reply_to"], **args)
+                    except AppMailError as e:
+                        return self._send(e.status if 400 <= e.status < 600 else 502, str(e))
+                else:
+                    if not mainmail.reply(fields["thread"], **args):
+                        return self._send(502, "main Gmail refused the reply")
+                    res = {"sent": True, "thread": fields["thread"]}
+                outmail.count(conn, now, fields["mailbox"], fields["thread"])
+                return self._json(200, res)
+            finally:
+                conn.close()
 
         def _body(self):
             """Read the request body, or return None after sending 411/413 (never reads an oversized body)."""
@@ -595,6 +632,8 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                 if fields is None:
                     return self._send(400, why)
                 return self._appmail(lambda mb: mb.create_draft(**fields))
+            if self.path == "/v1/mail/send":
+                return self._mail_send(body)
             if self.path == "/v1/boards/discovered":
                 from watcher import discovered
                 try:

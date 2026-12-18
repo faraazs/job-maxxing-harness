@@ -34,9 +34,9 @@ def gm_msg(i, thread="thr0001", labels=("INBOX",)):
 
 
 class FakeGmail:
-    """Gmail's REST API, enough for appmail. Records each call; never has a send route."""
+    """Gmail's REST API, enough for appmail. Records each call."""
     def __init__(self, fail=None):
-        self.calls, self.fail, self.drafts = [], fail, []
+        self.calls, self.fail, self.drafts, self.sent = [], fail, [], []
 
     def __call__(self, method, url, data=None, headers=None):
         self.calls.append((method, url, data, headers))
@@ -53,6 +53,9 @@ class FakeGmail:
             return 200, json.dumps(gm_msg(2)).encode()
         if path == "/drafts" and method == "GET":
             return 200, json.dumps({"drafts": [{"id": "d1", "message": {"threadId": "thr0001"}}]}).encode()
+        if path == "/messages/send" and method == "POST":
+            self.sent.append(json.loads(data))
+            return 200, json.dumps({"id": "s1"}).encode()
         if path == "/drafts" and method == "POST":
             self.drafts.append(json.loads(data))
             return 200, json.dumps({"id": "d2"}).encode()
@@ -86,7 +89,13 @@ class AppMailboxTest(unittest.TestCase):
         self.assertEqual((m["To"], m["In-Reply-To"], m["Subject"]), ("sam@example-co.test", "<id2@example-co.test>",
                                                                      "Re: Next steps"))
         self.assertFalse([c for c in self.g.calls if "/send" in c[1]])
-        self.assertFalse(hasattr(self.mb, "send"))
+
+    def test_send_replies_in_thread(self):
+        res = self.mb.send("msg0002", "sam@example-co.test", "Re: Next steps", "Thanks, Tuesday works.")
+        self.assertEqual(res, {"sent": "s1", "thread": "thr0001"})
+        sent = self.g.sent[0]
+        m = message_from_bytes(base64.urlsafe_b64decode(sent["raw"]))
+        self.assertEqual((sent["threadId"], m["In-Reply-To"]), ("thr0001", "<id2@example-co.test>"))
 
     def test_errors_and_logs_name_the_call_and_status_only(self):
         mb = appmail.AppMailbox(ENV, http=FakeGmail(fail=403))
@@ -107,13 +116,14 @@ class AppMailboxTest(unittest.TestCase):
 class AppMailApiTest(unittest.TestCase):
     FULL, BATCH = "full-token", "batch-token"
 
-    def start(self, mailbox):
+    def start(self, mailbox, mainmail=None, cap=15):
         self.tmp = tempfile.TemporaryDirectory()
         path = Path(self.tmp.name) / "w.db"
         conn = db.connect(str(path))
         db.init_schema(conn)
         conn.close()
-        self.srv = make_server(str(path), self.FULL, 0, batch_token=self.BATCH, appmail=mailbox)
+        self.srv = make_server(str(path), self.FULL, 0, batch_token=self.BATCH, appmail=mailbox,
+                               mainmail=mainmail, reply_cap=cap)
         Thread(target=self.srv.serve_forever, daemon=True).start()
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
         self.addCleanup(self.tmp.cleanup)
@@ -130,7 +140,37 @@ class AppMailApiTest(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
 
-    def test_routes_take_the_batch_token_and_never_send(self):
+    SEND = {"mailbox": "app", "thread": "thr0001", "reply_to": "msg0002", "to": "sam@example-co.test", "cc": None,
+            "subject": "Re: Next steps", "body": "Thanks Sam, Tuesday, Dec 22, 10:00 to 10:45am CT works for me."}
+
+    def test_send_route_checks_the_reply_counts_and_caps(self):
+        g = FakeGmail()
+        main = type("Main", (), {"replies": [], "reply": lambda self, *a, **k: self.replies.append((a, k)) or True})()
+        self.start(appmail.AppMailbox(ENV, http=g), mainmail=main, cap=2)
+        logging.disable(logging.WARNING)
+        self.addCleanup(logging.disable, logging.NOTSET)
+        put = lambda d: self.call("PUT", "/v1/mail/send", self.BATCH, json.dumps(d).encode())  # noqa: E731
+        self.assertEqual(self.call("PUT", "/v1/mail/send", None, json.dumps(self.SEND).encode())[0], 401)
+        for bad, why in ((dict(self.SEND, body="Sure, my SSN ends in 1234."), "identity"),
+                         (dict(self.SEND, body="Here is a copy of my passport."), "identity"),
+                         (dict(self.SEND, body="Driver's license attached."), "identity"),
+                         (dict(self.SEND, body="Call me at 555 010 0199."), "long number"),
+                         (dict(self.SEND, body="I'm looking for $150k."), "pay figure"),
+                         (dict(self.SEND, to="recruiter@gmail.com"), "free-mail"),
+                         (dict(self.SEND, to="a@x.test, b@x.test"), "one to address")):
+            code, body = put(bad)
+            self.assertEqual(code, 400, bad["body"])
+            self.assertIn(why, body)
+        self.assertFalse(g.sent)
+        code, body = put(self.SEND)
+        self.assertEqual((code, json.loads(body)["sent"]), (200, "s1"))
+        self.assertEqual(put(self.SEND)[0], 409)  # the same thread twice in 12 hours
+        self.assertEqual(put(dict(self.SEND, mailbox="main", thread="thr0002"))[0], 200)
+        self.assertEqual(len(main.replies), 1)
+        self.assertEqual(put(dict(self.SEND, thread="thr0003"))[0], 429)  # cap of 2 used
+        self.assertEqual(len(g.sent), 1)
+
+    def test_routes_take_the_batch_token(self):
         g = FakeGmail()
         self.start(appmail.AppMailbox(ENV, http=g))
         logging.disable(logging.WARNING)
@@ -145,7 +185,7 @@ class AppMailApiTest(unittest.TestCase):
         code, body = self.call("PUT", "/v1/appmail/drafts", self.BATCH, json.dumps(d).encode())
         self.assertEqual((code, json.loads(body)["draft"]), (200, "d2"))
         self.assertEqual(self.call("PUT", "/v1/appmail/drafts", self.BATCH, b'{"to": ""}')[0], 400)
-        self.assertEqual(self.call("PUT", "/v1/appmail/send", self.BATCH, b"{}")[0], 404)  # no such route
+        self.assertEqual(self.call("PUT", "/v1/appmail/send", self.BATCH, b"{}")[0], 404)  # sends go to /v1/mail/send
         self.assertEqual(self.call("GET", "/v1/status", self.BATCH)[0], 401)
         self.assertFalse([c for c in g.calls if "/send" in c[1]])
 
@@ -182,6 +222,18 @@ class FollowupMailboxTest(unittest.TestCase):
         pushes = []
         fu.record(c, NOW, items, lambda t, b, p: pushes.append((t, b)) or True)
         self.assertEqual(pushes, [("Draft ready: Acme", "Reply to a recruiter drafted in the application Gmail")])
+        sent, why = fu.validate({"items": [{"thread": "thr0002", "message": "msg0003", "kind": "interview",
+                                            "company": "Acme", "mailbox": "app", "sent": True, "booked": "2026-12-22T10:00"},
+                                           {"thread": "thr0003", "message": "msg0004", "kind": "vendor", "company": "Body Shop"}]})
+        self.assertIsNone(why)
+        pushes.clear()
+        fu.record(c, NOW, sent, lambda t, b, p: pushes.append((t, b)) or True)
+        self.assertEqual(pushes, [("Replied: Acme", "Interview reply sent; on your calendar Tue Dec 22, 10:00 AM "
+                                                    "(application Gmail)")])
+        self.assertIn("sent must be", fu.validate({"items": [{"thread": "thr0001", "message": "msg0002", "kind": "needs_input",
+                                                               "company": "A", "sent": True}]})[1])
+        self.assertIn("booked must be", fu.validate({"items": [{"thread": "thr0001", "message": "msg0002", "kind": "interview",
+                                                                 "company": "A", "booked": "Tuesday 10am"}]})[1])
         self.assertIn("mailbox must be main or app", fu.validate({"items": [{"thread": "thr0001", "message": "msg0002",
                                                                              "kind": "skip", "mailbox": "x"}]})[1])
 

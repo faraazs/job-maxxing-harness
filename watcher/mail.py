@@ -56,20 +56,41 @@ class Gmail:
         m.set_content(body)
         return base64.urlsafe_b64encode(m.as_bytes()).decode()
 
+    def _post(self, payload):
+        data = json.dumps(payload).encode()
+        for attempt in (0, 1):
+            try:
+                status, _ = self.http(SEND_URL, data, {"Authorization": f"Bearer {self._token()}",
+                                                       "Content-Type": "application/json"})
+                return 200 <= status < 300
+            except urllib.error.HTTPError as e:
+                if e.code == 401 and attempt == 0:
+                    self.access = None  # a revoked or expired access token: refresh once and retry
+                    continue
+                raise
+
+    def reply(self, thread, to, subject, body, cc=None):
+        """A reply from the main Gmail to a recruiter, in Gmail thread `thread` (the follow-up routine, through
+        PUT /v1/mail/send, which checks it first with outmail.validate_send). True once Gmail took it. Never raises.
+        gmail.send can't read the message it answers, so there is no In-Reply-To: Gmail threads it by thread id and
+        subject."""
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"] = self.to, to, subject
+        if cc:
+            m["Cc"] = cc
+        m.set_content(body)
+        try:
+            return self._post({"raw": base64.urlsafe_b64encode(m.as_bytes()).decode(), "threadId": thread})
+        except urllib.error.HTTPError as e:
+            log.warning("reply failed: HTTP %s", e.code)
+        except Exception as e:
+            log.warning("reply failed: %s", type(e).__name__)
+        return False
+
     def send(self, subject, body):
         """True once Gmail took the message. Never raises."""
         try:
-            data = json.dumps({"raw": self.raw(subject, body)}).encode()
-            for attempt in (0, 1):
-                try:
-                    status, _ = self.http(SEND_URL, data, {"Authorization": f"Bearer {self._token()}",
-                                                           "Content-Type": "application/json"})
-                    return 200 <= status < 300
-                except urllib.error.HTTPError as e:
-                    if e.code == 401 and attempt == 0:
-                        self.access = None  # a revoked or expired access token: refresh once and retry
-                        continue
-                    raise
+            return self._post({"raw": self.raw(subject, body)})
         except urllib.error.HTTPError as e:
             log.warning("email failed: HTTP %s", e.code)
         except Exception as e:
@@ -81,12 +102,13 @@ URGENT = ("high", "max")
 
 
 class Outbox:
-    """Where every alert goes. With Gmail set up: high-priority alerts (reach list, interviews, action needed) are
-    emailed at once, and everything else, the per-send notes included, waits for one summary email every
-    `every_s` seconds. Without it, alerts go to ntfy as before (push(title, body, url, priority))."""
+    """Where every alert goes. With Gmail set up: high-priority alerts (reach list, interviews, action needed, replies
+    sent) are emailed at once, and everything else, the per-send notes included, waits for one summary email every
+    `every_s` seconds; with summary False (email_summary: false) everything else is
+    dropped. Without Gmail, alerts go to ntfy as before (push(title, body, url, priority))."""
 
-    def __init__(self, gmail=None, push=None, every_s=3 * 3600, clock=time.monotonic):
-        self.gmail, self.push, self.every_s, self.clock = gmail, push, every_s, clock
+    def __init__(self, gmail=None, push=None, every_s=3 * 3600, clock=time.monotonic, summary=True):
+        self.gmail, self.push, self.every_s, self.clock, self.summary = gmail, push, every_s, clock, summary
         self.items, self.last = [], clock()  # the first summary goes out one window after a start, not at once
 
     def alert(self, title, body, url=None, priority="default"):
@@ -94,7 +116,8 @@ class Outbox:
             return self.push(title, body, url, priority)
         if priority in URGENT:
             return self.gmail.send(title, body + (f"\n\n{url}" if url else ""))
-        self.items.append((title, body, url))
+        if self.summary:
+            self.items.append((title, body, url))
         return True
 
     def now(self, title, body):

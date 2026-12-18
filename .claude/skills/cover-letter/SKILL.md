@@ -17,6 +17,7 @@ A plain-text letter in the candidate's voice that adds what the résumé can't: 
    - The role is the one whose work is closest to what this posting mostly is (in the example master: for an onboarding or integration posting, Fernhill Software or Tidewater Labs; for reporting or analytics, Bramble Analytics). A filled story never decides the role.
    - If that role's story slot is filled, use it. If it holds only a prompt in italics, build the story from that role's fact lines, adding context only from those lines: a "before" may only be what a line implies ("done by hand in spreadsheets"), never an invented problem.
    - Other roles' facts may appear briefly in the opening and close.
+   - If no role's work is the same kind of work as the posting, don't stretch a story onto it: write a shorter letter (150–200 words) on the closest real facts.
 4. Draft `cover-letter.txt` in the shape in [shape.md](shape.md). Letters go out on autopilot, and nobody reads `notes.md` before the send, so every sentence must stand without the user's confirmation:
    - Never name a gap or something the candidate hasn't done (a tool, a domain, a years count). check.py fails it. List the gap in `notes.md` instead.
    - If a sentence would need a "Check:" line (a travel or schedule commitment, a framing the master doesn't state, how the candidate would describe their own work), cut it from the letter.
@@ -29,7 +30,8 @@ A plain-text letter in the candidate's voice that adds what the résumé can't: 
 | You're about to… | Instead |
 |---|---|
 | Open with "I am writing to express my interest…" | Open with the case: their need and the matching fact, by sentence two at the latest |
-| Open with "Your posting asks…" or paraphrase the job ad back at them | Name their problem as someone who has done the work, or cite one specific fact from the posting and connect it to one of the candidate's facts |
+| Open with "Your posting asks…" or paraphrase the job ad or the company's pitch back at them ("Your platform lets…", "<Company> sells…") | Put one fact about them in the same sentence as the candidate's matching fact. The lint fails two sentences that only describe the employer |
+| Lead with a story that isn't the same kind of work as the job (a marketing-analytics dashboard for a security operations job) | Write a shorter letter (150–200 words) on the closest real facts. Don't stretch |
 | Write "Your posting says…", "The job description asks for…" | Say the thing itself, as a fact about them. The lint fails a second mention of the posting |
 | Announce a point before making it ("The part of this role I'd most like to own is…", "The step that made it hold was…") | Make the point. The lint fails a second setup |
 | Put a tool the candidate hasn't used in a sentence about their own work ("I built … in HubSpot") | Keep the employer's tools in sentences about the employer. check.py fails the claim |

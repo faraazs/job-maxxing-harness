@@ -1,5 +1,7 @@
-"""The application mailbox: the Gmail that Tsenta applies with, read and given reply drafts for the hourly follow-up
-routine (tools/cloud/followup-prompt.md). It never sends: this module has no send call, and the API has no send route.
+"""The application mailbox: the Gmail that Tsenta applies with, read, given reply drafts and sent replies for the
+hourly follow-up routine (tools/cloud/followup-prompt.md). Sending goes only through PUT /v1/mail/send, which checks
+the reply first (watcher/outmail.py: no identity documents or numbers, no pay figures, no free-mail recipients, a
+daily cap).
 
 Three variables turn it on: GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET (the same Google client as the alert email) and
 GMAIL_APP_REFRESH_TOKEN, made on your computer by `tools/watcher/gmail_oauth.py --app-mailbox` with the scopes gmail.readonly
@@ -125,8 +127,7 @@ class AppMailbox:
         res = self._call("list drafts", "GET", "/drafts", {"maxResults": 100})
         return {"threads": sorted({(d.get("message") or {}).get("threadId") for d in res.get("drafts") or []} - {None})}
 
-    def create_draft(self, reply_to, to, subject, body, cc=None):
-        """A reply draft in the thread of message `reply_to`. Returns the draft id. Saving is all it does."""
+    def _reply_raw(self, reply_to, to, subject, body, cc=None):
         orig = self._call("read message", "GET", f"/messages/{reply_to}",
                           {"format": "metadata", "metadataHeaders": ["Message-ID", "References"]})
         h = _headers(orig.get("payload"))
@@ -139,10 +140,22 @@ class AppMailbox:
             m["In-Reply-To"] = h["message-id"]
             m["References"] = (h.get("references", "") + " " + h["message-id"]).strip()
         m.set_content(body)
-        raw = base64.urlsafe_b64encode(m.as_bytes()).decode()
-        res = self._call("save draft", "POST", "/drafts", body={"message": {"raw": raw, "threadId": orig.get("threadId")}})
+        return base64.urlsafe_b64encode(m.as_bytes()).decode(), orig.get("threadId")
+
+    def create_draft(self, reply_to, to, subject, body, cc=None):
+        """A reply draft in the thread of message `reply_to`. Returns the draft id. Saving is all it does."""
+        raw, thread = self._reply_raw(reply_to, to, subject, body, cc)
+        res = self._call("save draft", "POST", "/drafts", body={"message": {"raw": raw, "threadId": thread}})
         log.info("app mailbox draft saved")
-        return {"draft": res.get("id"), "thread": orig.get("threadId")}
+        return {"draft": res.get("id"), "thread": thread}
+
+    def send(self, reply_to, to, subject, body, cc=None):
+        """Send a reply in the thread of message `reply_to`. Only PUT /v1/mail/send calls this, after
+        outmail.validate_send. Returns the sent message id."""
+        raw, thread = self._reply_raw(reply_to, to, subject, body, cc)
+        res = self._call("send reply", "POST", "/messages/send", body={"raw": raw, "threadId": thread})
+        log.info("app mailbox reply sent")
+        return {"sent": res.get("id"), "thread": thread}
 
 
 def validate_draft(d):

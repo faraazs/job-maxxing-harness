@@ -9,7 +9,12 @@ the watcher says it isn't set up:
   python3 tools/cloud/followups.py app-thread <id>      one thread with each message's plain text
   python3 tools/cloud/followups.py app-drafts           {"threads": [thread ids that already hold a draft]}
   python3 tools/cloud/followups.py app-draft < d.json   saves a reply draft: {"reply_to", "to", "cc", "subject", "body"}
-There is no send command: the watcher has no route that sends from that mailbox.
+
+Sending a reply to a real hiring company, from either mailbox:
+  python3 tools/cloud/followups.py send < s.json  {"mailbox": "main"|"app", "thread", "reply_to", "to", "cc", "subject", "body"}
+The watcher checks the reply first (watcher/outmail.py) and answers 400 naming the rule it broke (identity documents
+or numbers, a long number, a pay figure, a free-mail recipient), 409 for a thread answered in the last 12 hours, 429
+once the day's cap is used. send exits 0 when sent, 2 when refused (leave a draft instead), 1 when unreachable.
 
 It sends no Authorization header: the environment's network secret adds the batch token to requests for the watcher
 host after they leave the VM, so the session never sees it. handled and report print ids and counts only; the app-* commands print the mail they read.
@@ -23,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from watcher.appmail import validate_draft  # noqa: E402
+from watcher.outmail import validate_send  # noqa: E402
 from watcher.followups import validate  # noqa: E402
 
 BASE = os.environ.get("WATCHER_URL", "").rstrip("/")  # your watcher's address, set by the setup skill
@@ -69,6 +75,25 @@ def main(argv, stdin=sys.stdin, out=sys.stdout, err=sys.stderr, call=call):
             return 1
         print(f"recorded {res['recorded']}, pushed {res['pushed']}, pending {res['pending']}", file=out)
         return 0
+    if argv == ["send"]:
+        try:
+            fields, why = validate_send(json.load(stdin))
+        except ValueError:
+            fields, why = None, "stdin is not JSON"
+        if fields is None:
+            print(f"send: refused: {why}", file=err)
+            return 2
+        try:
+            res = call("PUT", "/v1/mail/send", json.dumps(fields).encode())
+        except urllib.error.HTTPError as e:
+            why = e.read().decode(errors="replace")[:200] if e.code in (400, 409, 429, 503) else ""
+            print(f"send: refused ({_why(e)}{': ' + why if why else ''})", file=err)
+            return 2 if e.code in (400, 409, 429, 503) else 1
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"send: watcher unavailable ({_why(e)})", file=err)
+            return 1
+        print("sent", file=out)
+        return 0
     app = {"app-threads": ("GET", "/v1/appmail/threads"), "app-drafts": ("GET", "/v1/appmail/drafts")}
     if len(argv) == 1 and argv[0] in app or (len(argv) == 2 and argv[0] == "app-thread") or argv == ["app-draft"]:
         body = None
@@ -99,7 +124,7 @@ def main(argv, stdin=sys.stdin, out=sys.stdout, err=sys.stderr, call=call):
         json.dump(res, out)
         out.write("\n")
         return 0
-    print("usage: followups.py handled | report < items.json | app-threads | app-thread <id> | app-drafts | "
+    print("usage: followups.py handled | report < items.json | send < reply.json | app-threads | app-thread <id> | app-drafts | "
           "app-draft < draft.json", file=err)
     return 2
 

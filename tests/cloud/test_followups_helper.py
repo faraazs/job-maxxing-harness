@@ -89,3 +89,23 @@ class HelperTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HelperSendTest(unittest.TestCase):
+    REPLY = {"mailbox": "app", "thread": "thr0001", "reply_to": "msg0002", "to": "sam@acme.test", "cc": None,
+             "subject": "Re: Next steps", "body": "Thanks Sam, Tuesday works."}
+
+    def test_send_puts_a_checked_reply(self):
+        calls = Calls({"sent": "s1"})
+        code, out, _ = run(["send"], calls, json.dumps(self.REPLY))
+        self.assertEqual((code, out.strip(), calls[0][:2]), (0, "sent", ("PUT", "/v1/mail/send")))
+
+    def test_send_refuses_identity_data_locally_and_says_why_on_a_watcher_refusal(self):
+        calls = Calls()
+        code, _, err = run(["send"], calls, json.dumps(dict(self.REPLY, body="My DOB is in March.")))
+        self.assertEqual((code, calls), (2, []))
+        self.assertIn("identity", err)
+        e = urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(b"today's reply cap is used; leave a draft"))
+        code, _, err = run(["send"], Calls(error=e), json.dumps(self.REPLY))
+        self.assertEqual(code, 2)
+        self.assertIn("cap", err)
