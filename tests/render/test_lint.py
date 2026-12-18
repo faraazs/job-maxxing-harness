@@ -91,6 +91,32 @@ class LintTest(unittest.TestCase):
         self.assertTrue(any("asides" in x for x in lint(asides, "cover")[1]))
         self.assertFalse(any("asides" in x for x in lint(asides, "resume")[1]))
 
+    def test_paraphrasing_the_employer_back_warns_once_and_fails_twice(self):
+        once = GOOD.replace("I can start", "Your platform lets teams build their own CRM. I can start")
+        self.assertEqual(self.fails(once), [])
+        self.assertTrue(any("about the employer" in w for w in lint(once, "cover")[1]))
+        twice = once.replace("Then I retired", "Brightloom sells to fast-growing startups. Then I retired")
+        self.assertTrue(any("describe the employer" in x for x in self.fails(twice)))
+
+    def test_employer_fact_joined_to_the_candidates_fact_is_fine(self):
+        self.assertEqual(lint(GOOD, "cover")[1], [])
+
+    def test_the_part_staging_counts_as_a_setup(self):
+        text = GOOD.replace("Then I retired", "Identity is the part I know best. Then I retired") \
+                   .replace("I can start", "AI is the part I build with now. I can start")
+        self.assertTrue(any("staged setups" in x for x in self.fails(text)))
+
+    def test_unnamed_superlative_sources_fail(self):
+        for phrase in ("It read guidance from the industry's best sources.", "Experts agree this works.",
+                       "Studies show this works."):
+            self.assertTrue(self.fails(GOOD.replace("I can start", phrase + " I can start")), phrase)
+        self.assertEqual(self.fails(GOOD.replace("I can start", "It read guidance from industry sources. I can start")), [])
+
+    def test_long_letter_paragraph_warns(self):
+        long_p = " ".join(["I rebuilt the shared views in Postgres for the support team."] * 10)
+        text = GOOD.replace(STORY, long_p)
+        self.assertTrue(any("runs" in w and "words" in w for w in lint(text, "cover")[1]))
+
     def test_resume_text_skips_the_letter_only_rules(self):
         bullets = "Retired about 150 custom reports into a global report library.\nWrote Python and Pandas scripts."
         self.assertEqual(self.fails(bullets, "resume"), [])

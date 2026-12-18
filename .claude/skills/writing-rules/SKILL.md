@@ -48,6 +48,23 @@ From a study of 61,608 stories by humans and five models (UMD and Google DeepMin
 | 22 | One earnest register throughout; trait labels ("I'm a natural problem-solver", "I thrive in…", "at heart"); feelings told through the body ("lit me up") | Write how the candidate talks: contractions, plain words, real tool and company names, a dry aside if it's theirs. Show the trait through what they did |
 | 23 | Claude's own fingerprint: most sentences 21 to 35 words, stacked subordinate clauses, frequent parenthetical asides, abstract nouns, summary in place of a moment, and every paragraph the same weight | Most sentences under 20 words, one idea each. At most two asides. Concrete nouns. Give one moment real detail (what was on the screen, who asked, what number moved) and keep the rest short |
 
+### Shape tells in live letters (2026-12-18 review)
+
+From a read of a batch of generated letters against humanizer 5.0 and avoid-ai-writing 3.42. The word-level tells above were gone; these were left.
+
+| # | Look for | Fix |
+|---|---|---|
+| 24 | The employer's pitch, product or the job's duties paraphrased back ("Your platform lets business users…", "Your team spends much of its time on…", "<Company> sells…") in a sentence with none of the candidate's facts | Cut it. A fact about them goes in the same sentence as the candidate's matching fact ("Your customers move off legacy payroll systems, and at Fernhill Software I…"). The lint warns on one such sentence and fails two |
+| 25 | Paragraphs that make the same move in the same order (claim, list of details, result), and one long middle paragraph | Tell the story in time order, in short sentences; drop a paragraph that only restates the résumé. The lint warns on a letter paragraph over 100 words |
+| 26 | "The part" staging: "Identity is the part I know from the inside", "the part of the stack I've…" | State the fact. The lint counts it as a staged setup |
+| 27 | Unnamed or superlative sources: "the industry's best sources", "experts agree", "studies show" | Name the source, or drop the superlative ("industry sources") |
+| 28 | Acronym stacks in a letter sentence ("SAML, OAuth and OpenID Connect, and LDAP and Active Directory") | Keep the one or two the employer uses; the résumé carries the rest |
+| 29 | A story stretched onto a job it doesn't match (a marketing-analytics dashboard as the lead for a security operations job) | Write a shorter letter on the closest real facts. A stretch reads as generated faster than any word does |
+
+## Voice sample
+
+If `profile/voice-sample.md` exists, read it before drafting a letter or an answer and match its rhythm, word choice and punctuation. Use it for style only: no fact, number or event comes from it, and it never overrides the facts rules or the checklist.
+
 **Not tells in a résumé:** subjectless past-tense bullets, fragments without articles, repeating plain verbs ("Built… Built…"), a trailing clause that carries a number, short section labels.
 
 ## Final pass

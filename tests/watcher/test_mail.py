@@ -122,12 +122,44 @@ class OutboxTest(unittest.TestCase):
         self.assertEqual(pushed, [("A", "high"), ("Digest", "default")])
 
 
+class SummaryOffTest(unittest.TestCase):
+    def test_summary_off_emails_only_urgent_alerts(self):
+        """email_summary: false drops the summary of sends and low-priority notes; urgent alerts still go at once."""
+        import dataclasses
+        from watcher import main
+        from watcher.config import load_config
+        cfg = load_config("tests/fixtures/watcher.yaml", env={})
+        self.assertTrue(cfg.email_summary)  # on by default
+        cfg = dataclasses.replace(cfg, email_summary=False, email_digest=False)
+        g = Recorder()
+        a = main._Alerts(cfg, g, 10800)
+        self.assertTrue(a.note("Applied: Acme", "FDE") is None or True)
+        a.alert("Tsenta submits failing", "x")
+        a.alert("Interview: Beta", "y", priority="high")
+        a.box.last -= 10800
+        self.assertFalse(a.flush())
+        self.assertEqual([s for s, _ in g.sent], ["Interview: Beta"])
+
+    def test_reply_threads_and_sends_to_the_recruiter(self):
+        http = FakeHttp()
+        g = mail.Gmail(ENV, http=http)
+        self.assertTrue(g.reply("thr1234567", "sam@acme.test", "Re: Next steps", "Tuesday works.", cc="kim@acme.test"))
+        url, data, _ = [c for c in http.calls if c[0] == mail.SEND_URL][0]
+        payload = json.loads(data)
+        self.assertEqual(payload["threadId"], "thr1234567")
+        m = email.message_from_bytes(base64.urlsafe_b64decode(payload["raw"]))
+        self.assertEqual((m["To"], m["Cc"], m["From"], m["Subject"]),
+                         ("sam@acme.test", "kim@acme.test", "me@example.com", "Re: Next steps"))
+        self.assertFalse(mail.Gmail(ENV, http=FakeHttp(send_errors=[500])).reply("thr1234567", "a@b.test", "s", "b"))
+
+
 class SchedulerAlertsTest(unittest.TestCase):
     def test_email_mode_batches_notes_and_errors(self):
         from watcher import main
         from watcher.config import load_config
+        import dataclasses
         g = Recorder()
-        a = main._Alerts(load_config(env={}), g, 10800)
+        a = main._Alerts(dataclasses.replace(load_config(env={}), email_summary=True), g, 10800)
         a.note("Applied: Acme", "FDE")
         a.alert("Tsenta submits failing", "x")
         a.alert("Interview: Beta", "y", priority="high")

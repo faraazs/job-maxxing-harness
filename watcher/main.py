@@ -218,9 +218,10 @@ def _scheduler(cfg, queue, heartbeat, stop):
         day = local.date().isoformat()
         try:
             if local.hour == cfg.digest_hour and db.claim_once(conn, "digest", day, now):
-                title, body = build_digest(conn, now - timedelta(hours=24), now, cfg,
-                                           limit=EMAIL_LIMIT if out.gmail is not None else LIMIT)
-                out.now(title, body)
+                if out.gmail is None or cfg.email_digest:
+                    title, body = build_digest(conn, now - timedelta(hours=24), now, cfg,
+                                               limit=EMAIL_LIMIT if out.gmail is not None else LIMIT)
+                    out.now(title, body)
             if local.hour == cfg.sweep_hour and db.claim_once(conn, "sweep", day, now):
                 demoted = watchlist.demote_stale(conn, now, keep=watchlist.pinned_boards(cfg))
                 db.prune_text(conn, now)
@@ -257,7 +258,7 @@ class _Alerts:
 
     def __init__(self, cfg, gmail, every_s):
         self.gmail = gmail
-        self.box = mail.Outbox(gmail, every_s=every_s) if gmail else None
+        self.box = mail.Outbox(gmail, every_s=every_s, summary=getattr(cfg, "email_summary", True)) if gmail else None
         self.notes = None if gmail else notify.Batcher(cfg.ntfy_topic)
         self.topic = cfg.ntfy_topic
 
@@ -318,7 +319,8 @@ def run(cfg=None):
     threading.Thread(target=feeds.feeds_loop, args=(cfg, lambda: _tsenta_client(cfg), stop), daemon=True, name="feeds").start()
     srv = make_server(str(cfg.db_path), cfg.api_token, int(os.environ.get("PORT", "8080")), batch_token=cfg.batch_token,
                       files_dir=os.environ.get("WATCHER_FILES", "/data/applications"), policy=cfg.cover_letter,
-                      master_path=cfg.master_path, appmail=_appmail(os.environ),
+                      master_path=cfg.master_path, appmail=_appmail(os.environ), mainmail=notify.EMAIL,
+                      reply_cap=cfg.reply_daily_cap, tz=cfg.tz,
                       push=lambda t, b, p: (notify.EMAIL.send(t, b) if notify.EMAIL else
                                             notify.push(cfg.ntfy_topic, t, b, priority=p)))
     log.info("status API on :%s", srv.server_address[1])

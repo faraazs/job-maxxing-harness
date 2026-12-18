@@ -51,7 +51,7 @@ The repo ships with a made-up example person, Jordan Rivera, so you can see ever
 | **Watcher hosting** | Railway, Fly.io, Docker on any server or a computer that stays on, or any host that runs Python with a persistent disk |
 | **Tailoring** | A claude.ai routine fired for each batch; a worker on your own computer or server running Claude Code; or GitHub Actions with an Anthropic API key |
 | **Alerts** | Slack or Discord webhook, phone pushes with ntfy, or email through Gmail |
-| **Extras** | A daily routine that finds new companies' job boards, and an hourly routine that drafts replies to recruiter email in Gmail (it never sends) |
+| **Extras** | A daily routine that finds new companies' job boards, and an hourly routine that answers recruiter email in Gmail: drafts by default, or, if you turn it on, sent replies to real hiring companies (never to staffing vendors, never with ID documents or pay figures) and agreed interviews on your calendar |
 
 ## What's in the repo
 

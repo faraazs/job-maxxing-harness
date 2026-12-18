@@ -48,6 +48,9 @@ class Config:
     fresh_reserve: int = 1  # send-window slots held back for a posting under fresh_minutes old
     fresh_minutes: int = 60
     email_every_s: int = 3 * 3600  # with Gmail alerts on: one summary email of sends and updates this often
+    email_summary: bool = True  # false: no summary email; only urgent alerts are emailed
+    email_digest: bool = True  # false: no daily digest email
+    reply_daily_cap: int = 0  # 0: drafts only; replies the follow-up routine may send a day (tz), both mailboxes (PUT /v1/mail/send)
     tsenta_token_path: Path = Path("/data/tsenta.json")
     feeds: dict | None = None  # Tsenta feed and LinkedIn search (watcher/feeds.py, watcher/linkedin.py)
 

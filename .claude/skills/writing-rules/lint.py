@@ -60,6 +60,9 @@ FLAG_ON_SIGHT = [
     r"\bi(?:'m|’m| am) an? (natural|born|lifelong|relentless|curious|creative|driven|hands-on|builder|"
     r"problem[- ]solver)\b", r"\bby nature\b", r"\bi thrive\b", r"\bi(?:'m|’m| am) (wired|someone who)\b",
     r"\bthe kind of person\b", r"\bmy heart\b", r"\bheart (raced|sank|leapt|leaped)\b", r"\bgoosebumps\b",
+    # unnamed or superlative sources (avoid-ai-writing 3.42): name the source or drop the superlative
+    r"\b(?:the )?(?:industry(?:'s|’s)? )?(?:best|top|leading|most trusted) (?:industry )?sources\b",
+    r"\bexperts (?:say|agree|believe)\b", r"\b(?:studies|research) (?:show|shows|suggests?|has shown)\b",
 ]
 # Ordinary words that only count at density: 2+ in one paragraph fails.
 DENSITY = [
@@ -94,6 +97,7 @@ AD_TALK = [r"\b(?:posting|job description|job ad|job listing|listing)\b"]
 STAGED = [
     r"\bthe (?:part|piece|line|outcome|step|thing|bit|one)\b[^.?!]{0,50}\bI(?:'|’)d\b",
     r"\bthe (?:part|piece|step|thing|bit) that\b", r"\bhere(?:'|’)s (?:what|why|how|the thing)\b",
+    r"\b(?:is|was|are|were) the (?:part|piece|bit) (?:of|I|I(?:'|’)ve|I(?:'|’)m)\b",
     r"\bthe (?:result|catch|answer|upshot|lesson|takeaway|kicker)[?:]", r"\bwhat (?:i|that) (?:learned|taught me)\b",
 ]
 FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'd|I’m|I’ve|I’d|my|me|we|our)\b")
@@ -116,6 +120,31 @@ def first_sentence(body):
         lines = lines[1:]
     s = sentences(" ".join(lines))
     return s[0] if s else ""
+
+
+def employer_name(body):
+    m = re.match(r"\s*dear\s+(.+?)\s+(?:team|hiring team|recruiting team)\s*,", body, re.I)
+    return m.group(1).strip() if m else ""
+
+
+def employer_sentences(body):
+    """Sentences whose subject is the employer ("Your platform…", "You've…", "<Company> sells…") and that carry
+    none of the candidate's own facts: the posting or the company's pitch paraphrased back."""
+    name = employer_name(body)
+    subj = [r"your\b", r"you(?:'|’)(?:ve|re|ll)\b", r"you (?:have|are|need|want|sell|build|run)\b"]
+    if name:
+        subj.append(re.escape(name) + r"(?:(?:'|’)s)?\b")
+    start = re.compile(r"^(?:" + "|".join(subj) + ")", re.I)
+    lines = [l for l in body.strip().splitlines() if l.strip()]
+    if lines and re.match(r"\s*(dear|hi|hello|to)\b", lines[0], re.I):
+        lines = lines[1:]
+    out = []
+    for s in sentences(" ".join(lines)):
+        if s.rstrip().endswith("?"):
+            continue
+        if start.match(s.strip()) and not FIRST_PERSON.search(s):
+            out.append(s.strip())
+    return out
 
 
 def lint(text, kind="prose", wmin=None, wmax=None):
@@ -190,6 +219,18 @@ def lint(text, kind="prose", wmin=None, wmax=None):
                 fails.append(f"{len(hits)} {name} {hits}; keep at most one ({what})")
             elif hits:
                 warns.append(f"'{hits[0]}': {what}")
+        mirrors = employer_sentences(body)
+        if len(mirrors) > 1:
+            fails.append(f"{len(mirrors)} sentences describe the employer, its product or the job without a fact of "
+                         f"the candidate's {[m[:60] for m in mirrors]}; keep at most one, or join their fact to the "
+                         "candidate's matching fact in one sentence")
+        elif mirrors:
+            warns.append(f"sentence about the employer with none of the candidate's facts: {mirrors[0][:80]!r}; "
+                         "cut it or tie it to the candidate's matching fact")
+        for i, p in enumerate(paragraphs(body), 1):
+            n_p = len(p.split())
+            if n_p > 100:
+                warns.append(f"paragraph {i} runs {n_p} words; split it or cut to the facts that matter for this job")
         first = first_sentence(body)
         if first and not FIRST_PERSON.search(first):
             fails.append(f"the first sentence carries none of the candidate's own facts (no I/my): {first[:90]!r}; "

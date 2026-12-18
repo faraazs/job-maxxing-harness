@@ -18,3 +18,7 @@ from **"StoryScope: Investigating idiosyncrasies in AI fiction"** by Jenna Russe
 Mohit Iyyer and John Wieting (University of Maryland and Google DeepMind), arXiv:2604.03136, COLM 2026. The figures
 were recomputed from their released data (https://github.com/jenna-russell/storyscope, MIT, Copyright 2026 Jenna
 Russell); see `research/writing/storyscope-findings.md`.
+
+Rows 24 to 29, the voice-sample section and the matching lint checks (2026-12-18) borrow ideas, not text, from
+blader/humanizer 5.0.0 (voice sample, paragraphs that make the same move, "the part" staging) and
+conorbronsdon/avoid-ai-writing 3.42.0 (unnamed sources), both MIT-licensed.
