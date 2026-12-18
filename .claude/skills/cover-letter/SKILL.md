@@ -20,7 +20,7 @@ A plain-text letter in the candidate's voice that adds what the résumé can't: 
 4. Draft `cover-letter.txt` in the shape in [shape.md](shape.md). Letters go out on autopilot, and nobody reads `notes.md` before the send, so every sentence must stand without the user's confirmation:
    - Never name a gap or something the candidate hasn't done (a tool, a domain, a years count). check.py fails it. List the gap in `notes.md` instead.
    - If a sentence would need a "Check:" line (a travel or schedule commitment, a framing the master doesn't state, how the candidate would describe their own work), cut it from the letter.
-5. Run `python3 .claude/skills/writing-rules/lint.py <folder>/cover-letter.txt --kind cover --min 150 --max 400`. Fix every FAIL; resolve each WARN or keep it only if the phrase carries a fact.
+5. Run `python3 .claude/skills/clean-output/clean.py <folder>/cover-letter.txt --write` and read each line it prints. Then run `python3 .claude/skills/writing-rules/lint.py <folder>/cover-letter.txt --kind cover --min 150 --max 400`. Fix every FAIL; resolve each WARN or keep it only if the phrase carries a fact.
 6. Add a `## Cover letter` section to `notes.md`: word count, the story used and its source line, every number with its source, and the gaps or claims you left out of the letter. check.py fails a letter without this section.
 7. Run `python3 tools/render/check.py <folder>` and fix until `RESULT: PASS`. A WARN for a tool name that is the employer's own product or stack is fine; say so in `notes.md`. Any other WARN gets fixed or explained there.
 

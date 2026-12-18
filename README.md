@@ -61,7 +61,7 @@ The repo ships with a made-up example person, Jordan Rivera, so you can see ever
 | `watcher/config/` | Your settings: `watcher.yaml` (caps, sources, alerts), `places.yaml` (home and cities), `lanes.yaml` (job titles) |
 | `profile/` | Your master résumé and the facts file built from it |
 | `resumes/base/` | Your Tsenta profile template and one base résumé per role type |
-| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter` and `writing-rules` |
+| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter`, `writing-rules` and `clean-output` |
 | `tools/render/` | Renders résumé PDFs and checks every claim against your master résumé |
 | `tools/tailor/` | Drives one tailoring batch |
 | `tools/worker/` | The worker that tailors batches on your own machine or in GitHub Actions |

@@ -19,7 +19,7 @@ This repo runs one person's always-on job search. The watcher (`watcher/`) finds
 ## Résumés and answers
 - Tailor hard for each posting's keywords, swapping tools only within the master résumé's Adjacent-tools rows marked yes.
 - Every number, tool, client, date and scope traces to `profile/master-resume.md`. Application answers trace to it too.
-- Follow `.claude/skills/writing-rules/SKILL.md` for anything written in the person's voice.
+- Follow `.claude/skills/writing-rules/SKILL.md` for anything written in the person's voice, and run `.claude/skills/clean-output/SKILL.md` on it before it leaves the machine.
 - When interviewing the person for the master résumé, ask about one role per question.
 
 ## Working rules
