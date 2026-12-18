@@ -6,7 +6,8 @@ Usage:
   python3 .claude/skills/writing-rules/lint.py <file.txt> [--kind cover|resume|prose] [--min N] [--max N]
 
 Exit 1 if any FAIL. WARN lines need a human look but don't fail.
-Patterns are paraphrased from research/writing/anti-ai-prose-rules.md (see NOTICE.md).
+Patterns are paraphrased from research/writing/anti-ai-prose-rules.md and research/writing/storyscope-findings.md
+(see NOTICE.md).
 """
 import argparse, re, statistics, sys
 from pathlib import Path
@@ -48,6 +49,17 @@ FLAG_ON_SIGHT = [
     r"\butiliz(e|ed|es|ing)\b", r"\bspearhead(ed|s|ing)?\b", r"\borchestrat(ed|es|ing)\b", r"\bchampion(ed|s|ing)\b",
     r"\bsynerg(y|ies)\b", r"\bbest-in-class\b", r"\bworld-class\b", r"\bcutting-edge\b", r"\bmove the needle\b",
     r"\bthink outside the box\b", r"\bseamless(ly)?\b", r"\bleverag(e|ed|es|ing)\b",
+    # StoryScope (see research/writing/storyscope-findings.md): stock metaphors, trait labels, feelings told
+    # through the body. Business writing needs none of them.
+    r"\bnorth star\b", r"\bbridg(e|es|ed|ing) the gap\b", r"\b(in|part of) (our|my|its|their|your) dna\b",
+    r"\bthe engine (of|behind|for)\b", r"\bbuil(d|t|ding) (that|the|this|a) muscle\b",
+    r"\b(my|our|your|this|the) (career |professional |learning )?journey\b",
+    r"\bfuel(s|ed|led|ing)? (my|our|this|that|the)\b", r"\bspark(s|ed|ing)? (my|a|an|the|this)\b",
+    r"\bignit(e|es|ed|ing)\b", r"\b(lit|lights?) me up\b", r"\bat the (heart|core) of\b",
+    r"\bat (its|my|their|our) (heart|core)\b", r"\bat heart\b", r"\brolled up my sleeves\b",
+    r"\bi(?:'m|’m| am) an? (natural|born|lifelong|relentless|curious|creative|driven|hands-on|builder|"
+    r"problem[- ]solver)\b", r"\bby nature\b", r"\bi thrive\b", r"\bi(?:'m|’m| am) (wired|someone who)\b",
+    r"\bthe kind of person\b", r"\bmy heart\b", r"\bheart (raced|sank|leapt|leaped)\b", r"\bgoosebumps\b",
 ]
 # Ordinary words that only count at density: 2+ in one paragraph fails.
 DENSITY = [
@@ -64,6 +76,16 @@ RARE = [
     r"\bmore than just\b", r"\bless about\b[^.]{1,60}\bmore about\b",
     r"\b(?:it|this|that)(?:'s| is|’s) not (?:about )?[^.;:]{1,60}[,;] (?:it|this|that)(?:'s| is|’s)\b",
     r"\b(?:it|this|that) isn(?:'|’)t (?:about )?[^.;:]{1,60}[,;] (?:it|this|that)(?:'s| is|’s)\b",
+]
+# StoryScope: AI states what the story meant, gives the writer a growth arc and wraps every thread up. One in a
+# document is a WARN (it may carry a fact); two or more FAIL.
+LESSON = [
+    r"\b(?:taught|showed) me\b", r"\bi (?:learned|learnt|realized|realised|discovered) (?:that|how|early|quickly|then)\b",
+    r"\bmade me (?:realize|realise|see|understand|a better)\b",
+    r"\b(?:that|this)(?:'s|’s| is| was) (?:when|why|what|how) (?:i|we)\b", r"\b(?:that|this)(?:'s|’s| is| was) exactly\b",
+    r"\bwhich is exactly\b", r"\bit (?:all )?(?:comes|came) down to\b", r"\bthe (?:real |biggest |key )?(?:lesson|takeaway)\b",
+    r"\bever since\b", r"\bin the end\b", r"\bthe same (?:instinct|thread|approach|mindset|drive|muscle)\b",
+    r"\bthat experience\b",
 ]
 # Cover letters only. Talking about the ad instead of the work: one mention is a WARN, more FAIL.
 AD_TALK = [r"\b(?:posting|job description|job ad|job listing|listing)\b"]
@@ -109,6 +131,24 @@ def lint(text, kind="prose", wmin=None, wmax=None):
         warns.append(f"filler '{rare[0][0]}' ... {rare[0][1]!r}; keep only if it carries a fact")
     elif len(rare) > 1:
         fails.append(f"{len(rare)} filler contrasts/stock openers {[r[0] for r in rare]}; keep at most one")
+    lesson = [(m.group(0), text[max(0, m.start() - 30): m.end() + 30].replace("\n", " "))
+              for pat in LESSON for m in re.finditer(pat, low, re.M)]
+    if len(lesson) == 1:
+        warns.append(f"stated lesson '{lesson[0][0]}' ... {lesson[0][1]!r}; end on the fact and let the reader "
+                     "draw the meaning")
+    elif len(lesson) > 1:
+        fails.append(f"{len(lesson)} stated lessons or wrap-ups {[x[0] for x in lesson]}; keep at most one "
+                     "(end on facts, not on what they meant)")
+    if kind in ("cover", "prose"):
+        lens = [len(s.split()) for s in sentences(text)]
+        if len(lens) >= 5:
+            med, long_ = statistics.median(lens), sum(1 for x in lens if x > 25)
+            if med > 20 or long_ / len(lens) >= 0.3:
+                warns.append(f"long sentences (median {med:g} words, {long_} of {len(lens)} over 25); Claude's run "
+                             "21 to 35, people's 11 to 20: split them, one idea each")
+        asides = len(re.findall(r"\([^)]*\)", text))
+        if asides > 2:
+            warns.append(f"{asides} parenthetical asides; keep two at most")
     for i, p in enumerate(paragraphs(text), 1):
         hits = [w for w in DENSITY for _ in re.finditer(rf"\b{re.escape(w)}\b", p.lower())]
         if len(hits) >= 2:

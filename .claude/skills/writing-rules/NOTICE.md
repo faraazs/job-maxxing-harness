@@ -12,3 +12,9 @@ Ideas (not text) also come from these MIT-licensed skills, as summarised in `res
 blader/humanizer (strength ranking), conorbronsdon/avoid-ai-writing (source-fidelity rule), santifer/career-ops
 ("accuracy wins over style"). The "one earned contrast" and "stock opener is filler, not fatal" calibrations come from
 `research/writing/patterns.md` §2.2 and §2.7.
+
+The "Structure tells (StoryScope)" rows 17 to 23 and the matching lint patterns draw on findings (not text or code)
+from **"StoryScope: Investigating idiosyncrasies in AI fiction"** by Jenna Russell, Rishanth Rajendhran, Chau Minh Pham,
+Mohit Iyyer and John Wieting (University of Maryland and Google DeepMind), arXiv:2604.03136, COLM 2026. The figures
+were recomputed from their released data (https://github.com/jenna-russell/storyscope, MIT, Copyright 2026 Jenna
+Russell); see `research/writing/storyscope-findings.md`.

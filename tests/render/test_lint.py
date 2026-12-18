@@ -66,6 +66,31 @@ class LintTest(unittest.TestCase):
                                                       "The work was more than just a migration.")
         self.assertTrue(any("filler" in x for x in self.fails(text)))
 
+    def test_storyscope_metaphors_and_trait_labels_fail(self):
+        for phrase in ("Reporting became the north star.", "I'm a natural problem-solver.", "That project lit me up.",
+                       "Data quality is at the heart of it.", "It built the muscle for audits.",
+                       "Onboarding was the engine behind retention."):
+            self.assertTrue(any("tell" in x for x in self.fails(GOOD.replace("Maintenance went down.", phrase))),
+                            phrase)
+
+    def test_one_stated_lesson_warns_and_two_fail(self):
+        once = GOOD.replace("Maintenance went down.", "Maintenance went down, and that taught me to write docs first.")
+        f, w = lint(once, "cover")
+        self.assertEqual(f, [])
+        self.assertTrue(any("stated lesson" in x for x in w))
+        twice = once.replace("I can start", "That's why I like this work. I can start")
+        self.assertTrue(any("stated lessons" in x for x in self.fails(twice)))
+
+    def test_long_sentences_and_many_asides_warn(self):
+        long_ = ("I worked with the CTO to refactor the data schema behind the reporting platform and move every one-off "
+                 "query into shared views and functions in Postgres under version control.")
+        text = letter(" ".join([long_] * 5))
+        self.assertTrue(any("long sentences" in x for x in lint(text, "cover")[1]))
+        self.assertFalse(any("long sentences" in x for x in lint(GOOD, "cover")[1]))
+        asides = GOOD.replace("Maintenance went down.", "Maintenance (the weekly kind) went down (a lot) for (most) teams.")
+        self.assertTrue(any("asides" in x for x in lint(asides, "cover")[1]))
+        self.assertFalse(any("asides" in x for x in lint(asides, "resume")[1]))
+
     def test_resume_text_skips_the_letter_only_rules(self):
         bullets = "Retired about 150 custom reports into a global report library.\nWrote Python and Pandas scripts."
         self.assertEqual(self.fails(bullets, "resume"), [])
