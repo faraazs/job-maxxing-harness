@@ -1,6 +1,6 @@
 # job-maxxing-harness
 
-An always-on job search you set up by talking to Claude. It watches company job boards, keeps the postings that fit you, writes a one-page résumé and cover letter for each one from your own career facts, and submits the application through Tsenta.
+An always-on job search you set up by talking to your AI coding agent: Claude Code, Codex, Gemini CLI, OpenCode, Cursor or another one. It watches company job boards, keeps the postings that fit you, writes a one-page résumé and cover letter for each one from your own career facts, and submits the application through Tsenta.
 
 > [!IMPORTANT]
 > **You need a paid [Tsenta](https://tsenta.com) account.** Tsenta fills in and submits every application. Your plan's monthly applications set how many go out.
@@ -13,25 +13,25 @@ An always-on job search you set up by talking to Claude. It watches company job 
 flowchart LR
     A[Company job boards<br/>Greenhouse, Ashby, Lever, Workable] --> W
     F[Tsenta job feed<br/>remote job boards] --> W
-    W[Watcher<br/>filters and ranks postings] -->|batch of jobs| T[Tailoring runner<br/>Claude Code]
+    W[Watcher<br/>filters and ranks postings] -->|batch of jobs| T[Tailoring runner<br/>your AI agent]
     T -->|résumé, profile, cover letter| W
     W -->|checked application| S[Tsenta submits it]
     W -.->|alerts| Y[You]
 ```
 
 - **The watcher** is a small Python service you host. It polls job boards all day and drops postings that miss your titles, level, places or freshness window. It ranks the rest (small companies can rank higher) and spreads your Tsenta applications over the month.
-- **The tailoring runner** is Claude Code following the skills in this repo. For each job it picks the true facts that match the posting, writes the résumé and cover letter in your words, renders a one-page PDF, and runs a check. The check fails any number, tool or employer that isn't in your master résumé.
+- **The tailoring runner** is an AI coding agent following the skills in this repo. For each job it picks the true facts that match the posting, writes the résumé and cover letter in your words, renders a one-page PDF, and runs a check. The check fails any number, tool or employer that isn't in your master résumé.
 - **Tsenta** fills in the application form with that résumé, profile and letter.
 
 ## Get started
 
 1. Click **Use this template** and create a **private** repository. Your copy will hold your résumé and contact details, so keep it private.
-2. Open your copy in Claude Code (in your terminal, the desktop app, or [claude.ai/code](https://claude.ai/code)).
+2. Open your copy in your AI coding agent. See [Which AI you can use](#which-ai-you-can-use).
 3. Say **"set me up"**.
 
-Claude walks you through the rest and asks about anything it needs:
+Your agent walks you through the rest and asks about anything it needs:
 
-| Step | What Claude asks or does |
+| Step | What it asks or does |
 |---|---|
 | Tsenta | Signs you in from your terminal and saves your Tsenta profile as the template for every application |
 | What you want | Job titles, remote or in person, your home city and the cities you'd move to, level, salary floor, start date, companies to skip, and dream companies to apply to by hand |
@@ -39,7 +39,7 @@ Claude walks you through the rest and asks about anything it needs:
 | Base résumés | Builds a one-page résumé per role type and shows you each one |
 | Hosting | Deploys the watcher where you choose |
 | Alerts | Sets up how you hear about sends, interviews and problems |
-| Tailoring | Sets up where Claude tailors each batch |
+| Tailoring | Sets up which agent tailors each batch, and where |
 | Turning it on | Watch only, then tailoring, then a dry run, then live applications, each after your OK |
 
 The repo ships with a made-up example person, Jordan Rivera, so you can see every file filled in before you start. Setup replaces all of it with yours.
@@ -49,9 +49,32 @@ The repo ships with a made-up example person, Jordan Rivera, so you can see ever
 | | Options |
 |---|---|
 | **Watcher hosting** | Railway, Fly.io, Docker on any server or a computer that stays on, or any host that runs Python with a persistent disk |
-| **Tailoring** | A claude.ai routine fired for each batch; a worker on your own computer or server running Claude Code; or GitHub Actions with an Anthropic API key |
+| **Tailoring** | A worker on your own computer or server running your agent; GitHub Actions with your provider's API key; or, with Claude, a claude.ai routine fired for each batch |
 | **Alerts** | Slack or Discord webhook, phone pushes with ntfy, or email through Gmail |
-| **Extras** | A daily routine that finds new companies' job boards, and an hourly routine that answers recruiter email in Gmail: drafts by default, or, if you turn it on, sent replies to real hiring companies (never to staffing vendors, never with ID documents or pay figures) and agreed interviews on your calendar |
+| **Extras** | A daily run that finds new companies' job boards, and an hourly one that answers recruiter email in Gmail: drafts by default, or, if you turn it on, sent replies to real hiring companies (never to staffing vendors, never with ID documents or pay figures) and agreed interviews on your calendar |
+
+## Which AI you can use
+
+The watcher, the résumé renderer and the checks are plain Python and call no AI. The rest is instructions in Markdown that any capable coding agent can follow.
+
+| | Setup and editing by chat | Unattended tailoring | Checked |
+|---|---|---|---|
+| **Claude Code** | Yes | Default | In daily use |
+| **OpenAI Codex** | Yes | `TAILOR_AGENT=codex` | Its command line, with a stand-in model: no real résumé yet |
+| **Gemini CLI** | Yes, with a paid Gemini API key or an enterprise licence | `TAILOR_AGENT=gemini` | Its command line, with a stand-in model: no real résumé yet |
+| **OpenCode** (any provider, or a local model) | Yes | `TAILOR_AGENT=opencode` | Its command line, with a stand-in model: no real résumé yet |
+| **Cursor** | Yes | `TAILOR_AGENT=cursor` | From Cursor's docs only |
+| **Another agent** | If it reads `AGENTS.md`, or you tell it to | `TAILOR_AGENT_CMD` | No |
+
+"Stand-in model" means the real tool ran with scripted answers in place of its AI. It loaded the rules and skills, ran the commands, reached a test watcher, and (Gemini CLI and OpenCode) refused a command off the list. Nobody has compared how well each model writes, so read your first few résumés closely.
+
+**What only works with Claude:**
+
+- **Tailoring that starts by itself in the cloud.** The watcher can fire a claude.ai routine the moment a batch is ready. With any other agent, a worker checks for batches every couple of minutes, on a machine that stays on or in GitHub Actions.
+- **Reading your main inbox and calendar.** The follow-up run is written for claude.ai's Gmail and Google Calendar connectors. With other agents it covers only the mailbox Tsenta applies with, unless you add your own Gmail and calendar tools.
+- **The master résumé board.** It's an optional claude.ai page for editing your facts. Everyone else edits `profile/master-resume.md`, by hand or by asking the agent.
+
+**Tsenta is required whichever AI you use.**
 
 ## What's in the repo
 
@@ -61,11 +84,12 @@ The repo ships with a made-up example person, Jordan Rivera, so you can see ever
 | `watcher/config/` | Your settings: `watcher.yaml` (caps, sources, alerts), `places.yaml` (home and cities), `lanes.yaml` (job titles) |
 | `profile/` | Your master résumé and the facts file built from it |
 | `resumes/base/` | Your Tsenta profile template and one base résumé per role type |
-| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter` and `writing-rules` |
+| `AGENTS.md` | The rules every agent follows here. `CLAUDE.md` imports it, and `.gemini/settings.json` points Gemini CLI at it |
+| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter`, `writing-rules` and the Claude-only `master-board`. `.agents/skills/` links to them for Codex and Gemini CLI |
 | `tools/render/` | Renders résumé PDFs and checks every claim against your master résumé |
 | `tools/tailor/` | Drives one tailoring batch |
-| `tools/worker/` | The worker that tailors batches on your own machine or in GitHub Actions |
-| `tools/cloud/` | Prompts for the claude.ai routines: tailoring, discovery and follow-up drafts |
+| `tools/worker/` | The worker that tailors batches on your own machine or in GitHub Actions, and how it runs each agent |
+| `tools/cloud/` | The prompts for tailoring, discovery and follow-ups, and the claude.ai routine setup |
 | `tools/watcher/` | Sign-in helpers for Tsenta and Gmail, and optional Mac readers for LinkedIn and Wellfound |
 
 ## Safety
@@ -87,4 +111,4 @@ The tests run on frozen example settings in `tests/fixtures/` and need no accoun
 
 ## License
 
-MIT. The writing-rules skill adapts Wikipedia's "Signs of AI writing" and is shared under CC BY-SA 4.0. See [NOTICE.md](NOTICE.md). This project isn't affiliated with Tsenta or any job board.
+MIT. The writing-rules skill adapts Wikipedia's "Signs of AI writing" and is shared under CC BY-SA 4.0. See [NOTICE.md](NOTICE.md). This project isn't affiliated with Tsenta, any AI provider or any job board.

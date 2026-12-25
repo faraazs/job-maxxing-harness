@@ -5,6 +5,8 @@ description: Use when someone says "set me up", wants to start using this reposi
 
 # Set up the job search
 
+This works in any AI coding agent that can read files and run commands. Where a step differs by agent, the reference file says how.
+
 You are setting up this repository for one person's job search: their résumé facts, what they want, where the watcher runs, how they hear from it, and how tailoring runs. Everything in the repo today belongs to Jordan Rivera, a made-up example person. By the end, nothing of Jordan's is left in their copy.
 
 Ask about anything you need. Never guess an answer about the person, their history or their accounts. Ask one topic at a time, in plain words, and offer a sensible default they can accept with "yes". When they've already answered something (in this conversation, or in a file you're replacing), don't ask again.
@@ -37,14 +39,14 @@ Show the person this list at the start, and tick it off as you go. They can stop
 6. **Job boards.** Follow [reference/boards.md](reference/boards.md) to give the watcher boards to poll from day one.
 7. **Where the watcher runs.** Follow [reference/hosting.md](reference/hosting.md). Ask which they prefer, and recommend one if they have no preference.
 8. **Alerts.** Follow [reference/alerts.md](reference/alerts.md). Ask how they want to hear about sends, interviews and problems.
-9. **Tailoring.** Follow [reference/tailoring.md](reference/tailoring.md). Ask where Claude should tailor: a claude.ai routine, their own computer or server, or GitHub Actions.
+9. **Tailoring.** Follow [reference/tailoring.md](reference/tailoring.md). Ask which AI coding agent should tailor (the one you are running in is the natural default) and where: their own computer or server, GitHub Actions, or, with Claude, a claude.ai routine.
 10. **Turn it on in stages.** Each stage is one environment variable on the host; wait for the person's yes before each one.
     1. Watch only (nothing set): check `/health`, then `/v1/status` with the full token, and show them what it found after an hour.
     2. `TAILOR_ENABLED=1`: the first batch tailors. Show them two finished résumés from `/v1/applications` (or the runner's output) before going on.
     3. `SUBMIT_DRY_RUN=1`: Tsenta uploads and checks without applying. Confirm a few pass.
     4. `SUBMIT_ENABLED=1`: live applications. Ask in so many words: "Turn on live applications now?" Remind them that auto-applying can break some job boards' terms.
-11. **Optional extras.** Offer, don't push: the discovery routine (`tools/cloud/discovery-prompt.md`) that finds new company boards daily, and the follow-up routine (`tools/cloud/followup-prompt.md`) that answers recruiter mail in their Gmail. It drafts by default. Ask whether it may also send replies to real hiring companies and put agreed interviews on their calendar; only on a yes, set `reply_daily_cap` in watcher.yaml (15 is a sensible cap). Staffing vendors never get a reply, and the watcher refuses any reply holding ID documents or numbers, pay figures or a free-mail recipient. Both need a claude.ai routine and connectors; see [reference/tailoring.md](reference/tailoring.md) for how routines are set up.
-12. **Finish.** Search the repo for anything left of Jordan (`grep -rn "Jordan\|Fernhill\|Tidewater\|Bramble" --exclude-dir=tests --exclude-dir=.git .`) and replace or delete it. Commit with a plain message (no personal data in it), push, and confirm the deploy picked it up. Tell them what's running, where to look (`/v1/status`, alerts), and how to change a setting later (ask Claude to run this skill again for that one step).
+11. **Optional extras.** Offer, don't push: the discovery routine (`tools/cloud/discovery-prompt.md`) that finds new company boards daily, and the follow-up routine (`tools/cloud/followup-prompt.md`) that answers recruiter mail in their Gmail. It drafts by default. Ask whether it may also send replies to real hiring companies and put agreed interviews on their calendar; only on a yes, set `reply_daily_cap` in watcher.yaml (15 is a sensible cap). Staffing vendors never get a reply, and the watcher refuses any reply holding ID documents or numbers, pay figures or a free-mail recipient. With Claude they run as claude.ai routines; with any other agent, from cron or another scheduler. See "The optional extras" in [reference/tailoring.md](reference/tailoring.md).
+12. **Finish.** Search the repo for anything left of Jordan (`grep -rn "Jordan\|Fernhill\|Tidewater\|Bramble" --exclude-dir=tests --exclude-dir=.git .`) and replace or delete it. Commit with a plain message (no personal data in it), push, and confirm the deploy picked it up. Tell them what's running, where to look (`/v1/status`, alerts), and how to change a setting later (ask their agent to run this skill again for that one step).
 
 ## Changing one thing later
 

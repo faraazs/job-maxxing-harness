@@ -1,0 +1,13 @@
+# What Gemini CLI may do on an unattended run (tools/worker/agents.py passes this file with --policy).
+# Anything not allowed here would ask for approval, and nobody is there to give it, so it is refused.
+[[rule]]
+toolName = ["read_file", "read_many_files", "list_directory", "glob", "grep_search", "search_file_content", "write_file", "replace", "activate_skill"]
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["python3", "grep", "ls", "pdfinfo", "date"]
+decision = "allow"
+priority = 100
+allowRedirection = true  # the prompts pipe JSON into the helpers

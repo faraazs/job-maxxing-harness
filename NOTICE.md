@@ -7,4 +7,4 @@ The code in this repository is MIT-licensed (see LICENSE), except:
 
 No job-board lists ship with the repository. The setup skill can download public lists for your own use; each keeps its own licence.
 
-Tsenta is a separate paid service. This project is not affiliated with Tsenta, Anthropic or any job board.
+Tsenta is a separate paid service. This project is not affiliated with Tsenta, any AI provider or any job board.

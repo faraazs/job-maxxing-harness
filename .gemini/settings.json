@@ -1,0 +1,4 @@
+{
+  "context": {"fileName": ["AGENTS.md", "GEMINI.md"]},
+  "security": {"environmentVariableRedaction": {"allowed": ["BATCH_API_TOKEN"]}}
+}

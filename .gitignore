@@ -6,6 +6,7 @@ __pycache__/
 *.pyc
 # Secrets and local settings: never commit these
 .env*
+!.env.example
 *.local.json
 secrets/
 # Editors and OS
