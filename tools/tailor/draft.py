@@ -190,6 +190,23 @@ def write_brief(folder, job, doc, on_page, left_out_ids, by_id, matched, missed,
     (folder / "brief.md").write_text("\n".join(lines))
 
 
+def apply_role_bullets(chosen, limits):
+    """(chosen, scores) with each role held to its max, and the picks up to its min scored above every other
+    candidate, so the fill places them first (roles in the settings file's order)."""
+    out, scores, rank = [], {}, {c: i for i, c in enumerate(limits)}
+    for role, ps in chosen:
+        low, high = limits.get(role[0], (0, None))
+        if high is not None:
+            need = [p for p in ps if p.required]
+            extra = [p for p in ps if not p.required][:max(0, high - len(need))]
+            ps = [p for p in ps if p.required or p in extra]
+        ordered = [p for p in ps if p.required] + [p for p in ps if not p.required]
+        for i, p in enumerate(ordered):
+            scores[p.text] = p.score + (1000 * (len(limits) - rank[role[0]]) if i < low else 0)
+        out.append((role, ps))
+    return out, scores
+
+
 def draft(folder, bank, vocab, root=REPO, pages=None, build=None, run_check=None):
     folder, root = Path(folder), Path(root)
     job = json.loads((folder / "job.json").read_text())
@@ -198,6 +215,7 @@ def draft(folder, bank, vocab, root=REPO, pages=None, build=None, run_check=None
     lane = job.get("lane")
     kw = keywords.extract(title + "\n" + body, vocab, exclude=[job.get("company")])
     chosen = select(bank.entries, bank.role_order, kw, lane)
+    chosen, scores = apply_role_bullets(chosen, fill_mod.build.role_bullets(root / "profile" / "role-bullets.yaml"))
     by_id = {e.id: e for e in bank.entries}
     base, base_source = base_doc(root, lane)
     _, roles, *_ = check.master_facts(root / "profile" / "master-resume.md")
@@ -215,7 +233,6 @@ def draft(folder, bank, vocab, root=REPO, pages=None, build=None, run_check=None
         cand_ids += [p.entry_id for p in rest]
     doc = {"meta": meta, "location_line": job["location_line"], "experience": exp,
            "skills": base["skills"], "education": base["education"]}
-    scores = {p.text: p.score for _, ps in chosen for p in ps}
     filled, left_texts = fill_mod.fill(doc, pages or fill_mod.render_pages, scores)
     (folder / "resume.yaml").write_text(yaml.safe_dump(filled, sort_keys=False, allow_unicode=True, width=1000))
     ok, out, trimmed = (build or _run_build)(folder)

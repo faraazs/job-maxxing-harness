@@ -1,0 +1,12 @@
+# How many bullets a role gets on tailored résumés. Leave it empty to let each posting decide.
+# min: these go on the page before any other role's extra bullets, in this file's order, and are trimmed last.
+# max: never more than this.
+# For example, to make one job stand out and keep the next one balanced:
+#   roles:
+#     - company: Fernhill Software
+#       min: 6
+#       max: 6
+#     - company: Tidewater Labs
+#       min: 3
+#       max: 4
+roles: []

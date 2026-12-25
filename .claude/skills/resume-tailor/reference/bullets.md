@@ -18,6 +18,7 @@ Craft rules from `research/writing/patterns.md` (Part 1).
 
 - Roles that match the posting: as many bullets as there are distinct facts that serve the posting, usually 3–6. A role with one fact line usually makes 2–3 bullets. Never restate a fact to pad.
 - Older or less relevant roles: 1–2 bullets.
+- `profile/role-bullets.yaml` can set a min and max for a role, when the person wants one job to stand out. Its counts win over the two lines above; the draft engine and the trim read it.
 
 ## Fill the page (bullets before type size)
 
