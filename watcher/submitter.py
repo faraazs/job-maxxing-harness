@@ -59,7 +59,7 @@ def _company_full(conn, key, company, now, cfg):
 
 def _gate_row(conn, key):
     return conn.execute("SELECT j.state, j.engine, j.fit, j.verdict, j.slug, j.updated_at, p.company, p.closed_at, p.ats, "
-                        "p.board, p.title, p.location, p.workplace, p.published, p.first_seen, p.backlog, t.text "
+                        "p.board, p.title, p.location, p.workplace, p.published, p.first_seen, p.backlog, p.url, t.text "
                         "FROM tailor_jobs j JOIN postings p ON p.key = j.key "
                         "LEFT JOIN posting_text t ON t.key = j.key WHERE j.key = ?", (key,)).fetchone()
 
@@ -118,6 +118,8 @@ def _file_reason(conn, key, j, files_dir, now, cfg):
     cover = (folder / "cover-letter.txt").read_text().strip() if (folder / "cover-letter.txt").is_file() else ""
     if not cover and _letter_required(conn, key, cfg):
         return "letter_missing"
+    if intro.wants_intro(j["url"], cfg.intro_messages) and not (folder / intro.FILE).is_file():
+        return "intro_missing"  # tailored before our answers were on: Tsenta would write the box itself
     if _company_full(conn, key, j["company"], now, cfg):
         return "cooldown"
     return None
