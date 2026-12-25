@@ -23,6 +23,7 @@ from watcher import db, pay_estimate, watchlist
 from watcher.fit import counts_as_apply, fit_score, lane_match, parse_verdict, posting_flags
 from watcher.geo import best_key, effective_workplace
 from watcher.interview import interview_signal
+from watcher.intro import wants_intro
 from watcher.keys import SLUG_RE
 from watcher.level import title_level
 from watcher.master import master_flags
@@ -33,7 +34,7 @@ from watcher.watchlist import tiers
 
 log = logging.getLogger("watcher.api")
 
-FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "check.txt")
+FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "intro-message.txt", "check.txt")
 RESULT_STATES = ("done", "stopped", "failed_check")
 RESULT_ENGINES = ("skill", "draft", "draft_patch_failed", "draft_to_skill")
 CTYPE = {".pdf": "application/pdf", ".json": "application/json"}
@@ -68,7 +69,7 @@ def _pay_estimate(conn, job, row, floor):
                                         "loc_key": job["loc_key"]}, floor)
 
 
-def batch_json(conn, bid, policy, floor=None, now=None):
+def batch_json(conn, bid, policy, floor=None, now=None, intro_messages=False):
     b = conn.execute("SELECT engine FROM batches WHERE id = ?", (bid,)).fetchone()
     if not b:
         return None
@@ -84,7 +85,8 @@ def batch_json(conn, bid, policy, floor=None, now=None):
                "location": r["location"], "workplace": effective_workplace(r["text"], r["workplace"]) or r["workplace"],
                "published": r["published"],
                "comp": json.loads(r["comp"] or "[]"), "lane": r["lane"], "loc_key": r["loc_key"],
-               "text": r["text"], "questions": qs, "letter": letter_for(qs, policy)}
+               "text": r["text"], "questions": qs, "letter": letter_for(qs, policy),
+               "intro": wants_intro(r["url"], intro_messages)}
         est = _pay_estimate(conn, job, r, floor)
         if est:
             job["pay_estimate"] = est._asdict()
@@ -415,7 +417,8 @@ stops sending email and stops reading or drafting.</p>
 
 
 def make_server(db_path, token, port, batch_token=None, files_dir="/data/applications", policy="required_only",
-                master_path=None, push=None, appmail=None, mainmail=None, reply_cap=15, tz="America/Chicago"):
+                master_path=None, push=None, appmail=None, mainmail=None, reply_cap=15, tz="America/Chicago",
+                intro_messages=False):
     """push(title, body, priority) -> bool sends a phone push; without one, follow-up pushes wait as pending.
     appmail is the application mailbox (watcher/appmail.py), or None when it isn't set up (its routes answer 503).
     mainmail is the main Gmail (mail.Gmail), which PUT /v1/mail/send replies from; reply_cap is its daily brake."""
@@ -547,7 +550,7 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                 conn = db.connect(db_path)
                 try:
                     floor = master_flags(master_path).salary_floor if master_path else None
-                    b = batch_json(conn, m.group(1), policy, floor)
+                    b = batch_json(conn, m.group(1), policy, floor, intro_messages=intro_messages)
                 finally:
                     conn.close()
                 return self._json(200, b) if b else self._send(404, "not found")

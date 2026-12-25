@@ -220,6 +220,11 @@ def expected_location(target):
     return None
 
 
+def intro_missing(target, text):
+    jj = batch_job(target)
+    return bool(jj and jj.get("intro")) and not (text or "").strip()
+
+
 def letter_missing(target, cover):
     jj = batch_job(target)
     return bool(jj and jj.get("letter")) and not (cover or "").strip()
@@ -462,16 +467,36 @@ def main():
     else:
         report("INFO", "cover letter", "none in this folder")
 
+    # 10b. Intro message (Wellfound's "What interests you" box)
+    intro_p = target / "intro-message.txt"
+    intro = intro_p.read_text() if intro_p.exists() else ""
+    if not skip_letter and intro_missing(target, intro):
+        report("FAIL", "intro message required (job.json intro: true): write intro-message.txt")
+    if intro.strip():
+        f, w = lint(intro, "intro")
+        report("PASS" if not f else "FAIL", "intro message passes writing-rules lint", "; ".join(f[:6]))
+        for x in w:
+            report("WARN", "intro message", x)
+        bad = sorted(numbers_in(intro) - allowed)
+        report("FAIL" if bad else "PASS", "intro message numbers trace to master résumé", f"untraced={bad}" if bad else "")
+        claims = tool_claims(intro, hits(intro))
+        report("FAIL" if claims else "PASS", "intro message claims no unapproved tool as the candidate's own work",
+               "; ".join(f"{d} in {c[:110]!r}" for d, c in claims[:4]))
+        gaps = gap_admissions(intro)
+        report("FAIL" if gaps else "PASS", "intro message names no gap", "; ".join(repr(g[:120]) for g in gaps[:3]))
+
     # 11. notes.md
-    check_notes(target / "notes.md", base_mode=False, has_cover=bool(cover))
+    check_notes(target / "notes.md", base_mode=False, has_cover=bool(cover), has_intro=bool(intro.strip()))
     finish()
 
 
-def check_notes(path, base_mode, has_cover=False):
+def check_notes(path, base_mode, has_cover=False, has_intro=False):
     notes = path.read_text().lower() if path.exists() else ""
     need = ["keywords matched", "keywords missed", "numbers used", "tool swaps", "check before sending"]
     if has_cover:
         need.append("## cover letter")
+    if has_intro:
+        need.append("## intro message")
     miss = [n for n in need if n not in notes]
     report("PASS" if not miss else "FAIL", f"{path.name} sections", f"missing {miss}" if miss else "")
     unfinished = re.findall(r"\((?:in progress|filling[^)]*|filled in[^)]*|to do|todo|tbd)\)|<[a-z][^>]{2,40}>|\btodo\b", notes)

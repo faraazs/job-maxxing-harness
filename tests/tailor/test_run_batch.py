@@ -234,7 +234,7 @@ class RunBatchTest(Harness, unittest.TestCase):
         self.assertIsNone(posts["ashby-larkspur-1"]["coverage"])  # no resume.yaml written, so no coverage
         self.assertEqual(base64.b64decode(posts["ashby-larkspur-1"]["files"]["resume.pdf"]), b"%PDF")
         self.assertTrue(set(posts["ashby-larkspur-1"]["files"]) <= {"resume.pdf", "resume.yaml", "profile.json", "notes.md",
-                                                                "cover-letter.txt", "check.txt"})
+                                                                "cover-letter.txt", "intro-message.txt", "check.txt"})
 
     def test_finish_posts_vocab_coverage(self):
         self.run_cmd(run_batch.prepare)

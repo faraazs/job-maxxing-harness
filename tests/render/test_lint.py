@@ -122,5 +122,42 @@ class LintTest(unittest.TestCase):
         self.assertEqual(self.fails(bullets, "resume"), [])
 
 
+INTRO = ("I've spent most of my time on rollouts where the customer had nobody technical on site, and Fernhill's clinics "
+         "are in the same spot. Last year I moved a hospital group's sign-in onto a new system, from the first discovery "
+         "call through the week after go-live. I wrote the setup guide their front desk still uses. I could walk you "
+         "through how I'd run a first clinic visit.")
+
+
+class IntroTest(unittest.TestCase):
+    def fails(self, text):
+        return lint(text, "intro")[0]
+
+    def test_the_skills_example_passes(self):
+        self.assertEqual(lint(INTRO, "intro"), ([], []))
+        skill = (ROOT / ".claude" / "skills" / "intro-message" / "SKILL.md").read_text()
+        quoted = "\n".join(l[2:] for l in skill.splitlines() if l.startswith("> "))
+        self.assertEqual(quoted.split(), INTRO.split())
+
+    def test_opening_on_the_company_fails(self):
+        self.assertTrue(any("first sentence" in f for f in self.fails(
+            "Fernhill sells to clinics. " + INTRO)))
+
+    def test_length(self):
+        self.assertTrue(any("words" in f for f in self.fails("I did a rollout like this.")))
+        self.assertTrue(any("words" in f for f in self.fails(INTRO + " I did it again there." * 12)))
+
+    def test_harness_the_noun_is_fine_and_the_verb_is_not(self):
+        self.assertEqual(self.fails(INTRO.replace("the setup guide", "the eval harness")), [])
+        self.assertTrue(self.fails(INTRO.replace("I wrote the setup guide", "I helped them harness data and wrote the guide")
+                                   .replace("helped them", "wanted to")))
+
+    def test_a_chat_greeting_and_name_are_fine(self):
+        self.assertEqual(lint(f"Hi Dana,\n\n{INTRO}\n\nSam", "intro"), ([], []))
+
+    def test_no_pay_contact_details_or_ad_talk(self):
+        for extra in ("I'm looking for $150K.", "Write to me at sam@example.com.", "The posting fits me."):
+            self.assertTrue(self.fails(f"{INTRO} {extra}"), extra)
+
+
 if __name__ == "__main__":
     unittest.main()

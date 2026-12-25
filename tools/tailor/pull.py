@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parent.parent))
 import client  # noqa: E402
 from watcher.keys import SLUG_RE  # noqa: E402
 
-FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "check.txt")
+FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "intro-message.txt", "check.txt")
 
 
 def _get(url, token):

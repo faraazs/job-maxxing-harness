@@ -9,7 +9,7 @@ Back to the [README](../README.md).
 | `profile/` | Your master résumé, the facts file built from it, and your saved answers to form questions |
 | `resumes/base/` | Your Tsenta profile template and one base résumé per role type |
 | `AGENTS.md` | The rules every agent follows here. `CLAUDE.md` imports it, and `.gemini/settings.json` points Gemini CLI at it |
-| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter`, `writing-rules` and the Claude-only `master-board`. `.agents/skills/` links to them for Codex and Gemini CLI |
+| `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter`, `intro-message`, `writing-rules` and the Claude-only `master-board`. `.agents/skills/` links to them for Codex and Gemini CLI |
 | `tools/render/` | Renders résumé PDFs and checks each one against your master résumé |
 | `tools/tailor/` | Drives one tailoring batch |
 | `tools/worker/` | The worker that tailors batches on your own machine or in GitHub Actions, and how it runs each agent |

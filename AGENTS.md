@@ -14,6 +14,7 @@ Each skill is a folder of plain instructions with a `SKILL.md`. If your tool doe
 | `.claude/skills/setup/SKILL.md` | The person says "set me up", or wants to change targets, places, hosting, alerts or tailoring |
 | `.claude/skills/resume-tailor/SKILL.md` | Making a tailored résumé for a posting, or a base résumé for a lane |
 | `.claude/skills/cover-letter/SKILL.md` | Writing a cover letter |
+| `.claude/skills/intro-message/SKILL.md` | Answering Wellfound's "What interests you" box, or writing a first note to a startup |
 | `.claude/skills/writing-rules/SKILL.md` | Writing anything in the person's voice |
 | `.claude/skills/master-board/SKILL.md` | Claude only: the claude.ai board for editing the master résumé |
 
@@ -36,6 +37,7 @@ The files live in `.claude/skills/`. `.agents/skills/` holds a link to each one 
 - Follow `.claude/skills/writing-rules/SKILL.md` for anything written in the person's voice.
 - Form and recruiter questions the résumé doesn't answer: `profile/answers.yaml`, through `tools/answers.py`, by `tools/cloud/answers-prompt.md`. Look there before asking the person anything a form asks, and save what they answer in the same turn. Legal statements, signatures, ID numbers, references and pay are never saved there.
 - When interviewing the person for the master résumé, ask about one role per question.
+- When the person explains how something at a job really went (who proposed it, what was there before, what a letter got wrong), save it in that turn as a `- **Label:** text` line under that role in `profile/master-resume.md`, then run `python3 tools/board/facts.py extract`. Résumés, letters and written form answers all read those lines. Fill the role's blank prompt if one fits.
 
 ## Working rules
 - Settings live in `watcher/config/` (watcher.yaml, places.yaml, lanes.yaml). Tests use frozen copies in `tests/fixtures/`, so editing the real ones never breaks them.
