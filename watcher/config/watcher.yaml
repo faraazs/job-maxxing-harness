@@ -98,7 +98,7 @@ feeds:
   wellfound_days: 7  # the alert email comes about once a week
   # Each is a remote role page; "<role>/<city>" (ai-engineer/new-york) is that role in a city, and "remote" is the
   # general remote list. A role Wellfound has no page for redirects there and is counted as redirected:<role>.
-  wellfound_roles: [remote, solutions-engineer, sales-engineer, implementation-specialist, analytics-engineer]
+  wellfound_roles: [remote, solutions-engineer, sales-engineer, technical-account-manager, analytics-engineer]
   # LinkedIn's public job search. Off: LinkedIn rate-limits most cloud hosts. tools/watcher/linkedin_mac.py can read it
   # from a Mac instead and send the jobs to /v1/feeds/linkedin.
   linkedin_enabled: false
