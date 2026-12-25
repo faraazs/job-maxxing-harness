@@ -30,7 +30,7 @@ Show the person this list at the start, and tick it off as you go. They can stop
    - Remote, hybrid or onsite; their home city; which other cities they'd work in or move to, in order.
    - Level: which seniority, and the most years of experience a posting may ask for.
    - The salary floor for postings that show no range.
-   - When they could start, whether they need relocation help, and their work authorization (only what the Tsenta profile doesn't already say).
+   - When they could start, whether they need relocation help, how much work travel is OK, and their work authorization (only what the Tsenta profile doesn't already say).
    - Companies to never apply to (former employers, anyone else), and a reach list of dream companies whose roles they want to apply to by hand.
    - Whether to rank small companies (Series A to C, under about 150 people) higher.
    Write the answers into `watcher/config/places.yaml`, `watcher/config/watcher.yaml` (`enabled_locations`, `tz`, `blocklist`, `reach`, `feeds.tsenta_search`), `watcher/config/lanes.yaml`, and the Targets section of `profile/master-resume.md`. Set `rules.SIZE_POINTS` to zeros in `watcher/rules.py` if they don't want the small-company boost.
