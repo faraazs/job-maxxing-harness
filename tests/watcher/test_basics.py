@@ -79,5 +79,15 @@ class MasterFlagsTest(unittest.TestCase):
         self.assertEqual(master_flags(p), MasterFlags(False, None))
 
 
+class CompanyIdTest(unittest.TestCase):
+    def test_one_id_for_every_spelling(self):
+        from watcher.text import company_id
+        for a, b in (("Quillmate", "quillmate-ai"), ("Q-2 AI", "q-2%20ai"), ("Acme, Inc.", "acme"), ("Larkspur Tech Inc", "larkspur-tech-inc")):
+            self.assertEqual(company_id(a), company_id(b), (a, b))
+        self.assertNotEqual(company_id("X AI"), company_id("X Labs"))  # too little left without the ending
+        self.assertNotEqual(company_id("Acme"), company_id("Acme Health"))
+        self.assertEqual(company_id(None), "")
+
+
 if __name__ == "__main__":
     unittest.main()

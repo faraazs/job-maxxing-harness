@@ -44,6 +44,7 @@ class Config:
     apply_max_age_days: int = 3  # only postings this new are tailored or sent
     small_max_age_days: int = 7  # the same for a small company's postings (watcher/size.py)
     feed_small_window: bool = False  # true: every Tsenta-feed (and LinkedIn) posting gets small_max_age_days
+    wellfound_max_age_days: int = 7  # the same for a posting on Wellfound, where few jobs are under a week old
     send_budget: bool = True  # pace live sends: what's left of Tsenta's month over the days left in its cycle
     send_hours: tuple = (7, 19)  # local hours (tz) the day's share accrues over
     ready_pool: int = 3  # tailor only while fewer jobs than this wait to send (0: no pacing)

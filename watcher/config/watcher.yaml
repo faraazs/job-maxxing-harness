@@ -35,6 +35,7 @@ reach: []
 apply_max_age_days: 7
 small_max_age_days: 7
 feed_small_window: true
+wellfound_max_age_days: 7  # the age limit for jobs on Wellfound; few there are under a week old, so 30 finds more
 
 # Tailoring. TAILOR_ENABLED=1 (an environment variable) turns batches on; TAILOR_MODE picks how they run (README).
 batch_max: 6

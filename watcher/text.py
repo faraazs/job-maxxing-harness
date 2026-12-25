@@ -2,6 +2,8 @@ import hashlib
 import html
 import re
 import unicodedata
+from functools import lru_cache
+from urllib.parse import unquote
 
 from watcher.regions import NONUS_RE, REMOTE_RE, US_RE
 
@@ -19,6 +21,21 @@ def norm(s):
     s = html.unescape(html.unescape(s or ""))
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", s).strip().lower()
+
+
+_NAME_TAIL = {"inc", "llc", "ltd", "corp", "corporation", "co", "ai", "hq", "labs", "lab", "io", "com", "careers", "jobs"}
+
+
+@lru_cache(maxsize=200_000)
+def company_id(name):
+    """One id for a company however a source writes it: a board gives its slug ("quillmate-ai", "q-2%20ai"), a feed the
+    name ("Quillmate", "Q-2 AI"). Letters and digits only, without endings like Inc or AI unless that leaves too little."""
+    words = re.findall(r"[a-z0-9]+", norm(unquote(name or "")))
+    full = "".join(words)
+    while len(words) > 1 and words[-1] in _NAME_TAIL:
+        words.pop()
+    short = "".join(words)
+    return short if len(short) >= 4 else full
 
 
 def _is_region(s):

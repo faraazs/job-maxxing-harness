@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from watcher.geo import all_keys
-from watcher.text import content_hash, norm, norm_title
+from watcher.text import company_id, content_hash, norm, norm_title
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS postings (
@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS postings (
   content_hash TEXT, repost_count INTEGER, duplicate_of TEXT, backlog INTEGER,
   comp TEXT, questions TEXT, n_locations INTEGER);
 CREATE INDEX IF NOT EXISTS postings_company ON postings(company_key, norm_title);
+CREATE INDEX IF NOT EXISTS postings_title ON postings(norm_title);
 CREATE INDEX IF NOT EXISTS postings_board ON postings(ats, board);
 CREATE TABLE IF NOT EXISTS decisions (
   key TEXT PRIMARY KEY, decided_at TEXT, keep INTEGER, reason TEXT, lane TEXT, loc_key TEXT,
@@ -75,6 +76,7 @@ def connect(path):
     conn = sqlite3.connect(str(path), timeout=30)
     conn.row_factory = sqlite3.Row
     conn.create_function("is_small", 3, _is_small, deterministic=True)
+    conn.create_function("company_id", 1, company_id, deterministic=True)
     if str(path) != ":memory:":
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")  # safe with WAL: a crash can lose the last commits, never corrupt
@@ -135,24 +137,25 @@ def within_age(published, first_seen, backlog, now, days):
 
 def fresh_sql(p="p"):
     """within_age as SQL on postings alias `p` (1 or 0, never NULL), with a small company's board getting the longer
-    window (and every feed posting too while feed_small is set); bind fresh_args(now, days, small_days, feed_small)."""
+    window (and every feed posting too while feed_small is set) and Wellfound's its own; bind fresh_args(now, days, small_days, feed_small)."""
     board = f"(CASE WHEN {p}.ats IN ('tsenta', 'linkedin') THEN {p}.company_key ELSE {p}.board END)"
     cut = (f"(CASE WHEN ({p}.ats IN ('tsenta', 'linkedin') AND ?) OR is_small({p}.ats, {board}, (SELECT b.open_jobs "
            f"FROM boards b WHERE b.ats = {p}.ats AND b.slug = {p}.board)) THEN ? ELSE ? END)")
     return (f"COALESCE(({p}.published >= {cut} OR ({p}.published IS NULL AND COALESCE({p}.backlog, 0) = 0 "
-            f"AND {p}.first_seen >= {cut})), 0)")  # never NULL, so NOT works on undated rows
+            f"AND {p}.first_seen >= {cut}) OR ({p}.ats = 'tsenta' AND {p}.board = 'wellfound' AND {p}.published >= ?)), 0)")  # never NULL, so NOT works on undated rows
 
 
-def fresh_args(now, days, small_days=None, feed_small=False):
+def fresh_args(now, days, small_days=None, feed_small=False, wellfound_days=None):
     cutoff = iso(now - timedelta(days=days))
     small = iso(now - timedelta(days=max(days, small_days or days)))
-    return int(bool(feed_small)), small, cutoff, int(bool(feed_small)), small, cutoff
+    wellfound = iso(now - timedelta(days=max(days, wellfound_days or days)))
+    return int(bool(feed_small)), small, cutoff, int(bool(feed_small)), small, cutoff, wellfound
 
 
 def fresh_cfg(now, cfg):
     """fresh_args from the config's windows."""
     return fresh_args(now, cfg.apply_max_age_days, getattr(cfg, "small_max_age_days", None),
-                      getattr(cfg, "feed_small_window", False))
+                      getattr(cfg, "feed_small_window", False), getattr(cfg, "wellfound_max_age_days", None))
 
 
 def is_backlog(first_poll_of_board, published, now):
@@ -242,9 +245,20 @@ def record_application(conn, p, now, status, tracking_url):
 
 
 def sent_keys(conn, company_key, now, days):
-    """Jobs sent to this company in the window. A send Tsenta failed doesn't count."""
-    return {r[0] for r in conn.execute("SELECT key FROM applications WHERE company_key=? AND submitted_at>=? "
-                                       "AND COALESCE(status, '') != 'failed'", (company_key, iso(now - timedelta(days=days))))}
+    """Jobs sent to this company in the window, under any spelling of its name. A send Tsenta failed doesn't count."""
+    return {r[0] for r in conn.execute("SELECT key FROM applications WHERE submitted_at>=? AND COALESCE(status, '') != 'failed' "
+                                       "AND company_id(company_key)=?", (iso(now - timedelta(days=days)), company_id(company_key)))}
+
+
+def role_sent_elsewhere(conn, key, now, days):
+    """The same title at the same company was sent in the window from another source (its own board, or a feed), so
+    this posting is that job again. Two openings with one title on the same board are left to the company's slots."""
+    return conn.execute(
+        "SELECT 1 FROM postings me JOIN postings p ON p.norm_title = me.norm_title AND p.key != me.key "
+        "AND (p.ats != me.ats OR p.board != me.board) JOIN applications a ON a.key = p.key "
+        "WHERE me.key = ? AND a.submitted_at >= ? AND COALESCE(a.status, '') != 'failed' "
+        "AND company_id(p.company_key) = company_id(me.company_key) LIMIT 1",
+        (key, iso(now - timedelta(days=days)))).fetchone() is not None
 
 
 def in_cooldown(conn, company, now, days, limit):
