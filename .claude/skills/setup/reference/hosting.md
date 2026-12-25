@@ -10,7 +10,7 @@ Generate two tokens and keep them out of the chat log: have the person run `pyth
 
 - `WATCHER_API_TOKEN`: full access (status, applications). Only the person and their own tools use it.
 - `BATCH_API_TOKEN`: what the tailoring runner uses. It opens the batch routes and nothing else.
-- `TSENTA_TOKENS`: see tsenta.md step 6.
+- `TSENTA_TOKENS`: see tsenta.md step 7.
 - Alert variables from alerts.md, and `TAILOR_MODE` from tailoring.md.
 
 `.env.example` lists every variable with a one-line note.

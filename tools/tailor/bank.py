@@ -122,12 +122,22 @@ def _sources(root, exclude=()):
             yield f"app:{p.parent.name}", p
 
 
+def load_retired(root):
+    """Compiled patterns from profile/retired-wordings.yaml: bullet wordings the person no longer wants on a résumé."""
+    path = Path(root) / "profile" / "retired-wordings.yaml"
+    if not path.exists():
+        return []
+    return [re.compile(p, re.I) for p in (yaml.safe_load(path.read_text()) or {}).get("patterns") or []]
+
+
 def build_bank(root, vocab, facts_path=None, exclude=()):
     """exclude: application folder names to leave out (leave-one-out tests)."""
     root = Path(root)
     master = root / "profile" / "master-resume.md"
     mtext, roles, fact_lines, *_ = check.master_facts(master)
     allowed = check.numbers_in("\n".join(fact_lines))
+    patterns = load_retired(root)
+    retired = lambda text: any(p.search(text) for p in patterns)
     master_roles = {(c, t): d for c, t, d in roles}
     bank = Bank(role_order=[(c, t) for c, t, d in sorted(roles, key=lambda r: _start(r[2]), reverse=True)],
                 role_lines=_role_lines(mtext), master_text=mtext)
@@ -151,11 +161,16 @@ def build_bank(root, vocab, facts_path=None, exclude=()):
                         else "wording no longer in the master's lines for that role"
                     bank.dropped.append(f"{entry_id(text)}: {why} ({source})")
                     continue
+                if retired(text):
+                    bank.dropped.append(f"{entry_id(text)}: retired wording ({source})")
+                    continue
                 k = norm(text)
                 e = acc.setdefault(k, {"text": text, "role": role, "lanes": set(), "uses": 0, "keep": False, "source": source})
                 e["uses"] += 1
                 e["keep"] |= keep
-                if lane:
+                if source.startswith("base:") and isinstance(b, dict) and b.get("lanes"):
+                    e["lanes"] |= set(b["lanes"])
+                elif lane:
                     e["lanes"].add(lane)
     if facts_path and Path(facts_path).exists():
         facts = yaml.safe_load(Path(facts_path).read_text()) or {}
@@ -172,7 +187,8 @@ def build_bank(root, vocab, facts_path=None, exclude=()):
                             e["lanes"] |= set(f.get("lanes") or [])
                             e["keep"] |= bool(f.get("keep"))
                     text = f["text"].strip()
-                    if (f.get("from") == "tsenta" and len(text.split()) <= MAX_FACT_WORDS and norm(text) not in acc
+                    if (f.get("from") == "tsenta" and not retired(text) and len(text.split()) <= MAX_FACT_WORDS
+                            and norm(text) not in acc
                             and role in master_roles and not (check.numbers_in(text) - allowed)):
                         acc[norm(text)] = {"text": text, "role": role, "lanes": set(f.get("lanes") or []), "uses": 0,
                                            "keep": bool(f.get("keep")), "source": f"fact:{f['id']}"}
