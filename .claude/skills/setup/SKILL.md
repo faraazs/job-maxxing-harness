@@ -40,6 +40,7 @@ Show the person this list at the start, and tick it off as you go. They can stop
 7. **Where the watcher runs.** Follow [reference/hosting.md](reference/hosting.md). Ask which they prefer, and recommend one if they have no preference.
 8. **Alerts.** Follow [reference/alerts.md](reference/alerts.md). Ask how they want to hear about sends, interviews and problems.
 9. **Tailoring.** Follow [reference/tailoring.md](reference/tailoring.md). Ask which AI coding agent should tailor (the one you are running in is the natural default) and where: their own computer or server, GitHub Actions, or, with Claude, a claude.ai routine.
+   Then set up saved answers: replace Jordan's entries in `profile/answers.yaml` with the person's own answers from step 3 (travel, relocation, notice period, work authorization), using `tools/answers.py`. Tell them how it works: when a form pauses on a question nobody has answered, they say "check my paused forms", get asked once, and the answer is reused ([tools/cloud/answers-prompt.md](../../../tools/cloud/answers-prompt.md)).
 10. **Turn it on in stages.** Each stage is one environment variable on the host; wait for the person's yes before each one.
     1. Watch only (nothing set): check `/health`, then `/v1/status` with the full token, and show them what it found after an hour.
     2. `TAILOR_ENABLED=1`: the first batch tailors. Show them two finished résumés from `/v1/applications` (or the runner's output) before going on.

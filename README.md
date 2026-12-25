@@ -52,6 +52,7 @@ The repo ships with a made-up example person, Jordan Rivera, so you can see ever
 | **Tailoring** | A worker on your own computer or server running your agent; GitHub Actions with your provider's API key; or, with Claude, a claude.ai routine fired for each batch |
 | **Alerts** | Slack or Discord webhook, phone pushes with ntfy, or email through Gmail |
 | **Extras** | A daily run that finds new companies' job boards, and an hourly one that answers recruiter email in Gmail: drafts by default, or, if you turn it on, sent replies to real hiring companies (never to staffing vendors, never with ID documents or pay figures) and agreed interviews on your calendar |
+| **Form questions** | When a form pauses on something your résumé doesn't say, tell your agent "check my paused forms". It asks you once, saves the answer, and reuses it. Signatures, legal statements and ID numbers always come back to you, and nothing is sent without your OK. Needs Tsenta's MCP server in your agent |
 
 ## Which AI you can use
 
@@ -82,7 +83,7 @@ The watcher, the résumé renderer and the checks are plain Python and call no A
 |---|---|
 | `watcher/` | The watcher service: pollers, rules, ranking, the tailoring queue, the Tsenta submitter, alerts and its HTTP API |
 | `watcher/config/` | Your settings: `watcher.yaml` (caps, sources, alerts), `places.yaml` (home and cities), `lanes.yaml` (job titles) |
-| `profile/` | Your master résumé and the facts file built from it |
+| `profile/` | Your master résumé, the facts file built from it, and your saved answers to form questions |
 | `resumes/base/` | Your Tsenta profile template and one base résumé per role type |
 | `AGENTS.md` | The rules every agent follows here. `CLAUDE.md` imports it, and `.gemini/settings.json` points Gemini CLI at it |
 | `.claude/skills/` | `setup`, `resume-tailor`, `cover-letter`, `writing-rules` and the Claude-only `master-board`. `.agents/skills/` links to them for Codex and Gemini CLI |
