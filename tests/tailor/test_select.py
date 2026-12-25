@@ -48,10 +48,10 @@ class SelectTest(unittest.TestCase):
         terms = [f"t{i}" for i in range(12)]
         out = select([E(1, kws=["t0"]), E(2, kws=["t11"]), E(3, lanes=["A"]), E(4, uses=3)], ORDER, Keywords(terms, []), "A")
         s = {p.entry_id: p.score for p in picks(out, NEW)}
-        self.assertAlmostEqual(s["e1"], 1.5 + 0.5 * math.log(2))
-        self.assertAlmostEqual(s["e2"], 1.0 + 0.5 * math.log(2))
-        self.assertAlmostEqual(s["e3"], 2.0 + 0.5 * math.log(2))
-        self.assertAlmostEqual(s["e4"], 0.5 * math.log(4))
+        self.assertAlmostEqual(s["e1"], 1.5 + 0.2 * math.log(2))
+        self.assertAlmostEqual(s["e2"], 1.0 + 0.2 * math.log(2))
+        self.assertAlmostEqual(s["e3"], 2.0 + 0.2 * math.log(2))
+        self.assertAlmostEqual(s["e4"], 0.2 * math.log(4))
         self.assertEqual([p.entry_id for p in picks(out, NEW)], ["e3", "e1", "e2", "e4"])
 
     def test_near_duplicates_dropped(self):

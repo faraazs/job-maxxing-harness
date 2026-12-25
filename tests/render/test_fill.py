@@ -50,6 +50,11 @@ class FillTest(unittest.TestCase):
         self.assertEqual(bullets(out), [["n1", "n2", "a1", "a2"], ["o1", "b1"]])
         self.assertEqual(left, ["b2"])
 
+    def test_scores_rank_across_roles(self):
+        d = doc((["a1", "a2"], ["b1", "b2"]))
+        out, left = fill.fill(d, Pages(3 + 2), scores={"a1": 5, "a2": 1, "b1": 4, "b2": 2})
+        self.assertEqual(bullets(out), [["n1", "n2", "a1"], ["o1", "b1"]])
+
     def test_required_already_overflow_adds_none(self):
         out, left = fill.fill(doc((["a"], ["b"])), lambda d: 2)
         self.assertEqual((bullets(out), left), ([["n1", "n2"], ["o1"]], ["a", "b"]))

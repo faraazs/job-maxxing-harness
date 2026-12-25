@@ -35,6 +35,8 @@ education:
     dates: Aug 2014 – May 2018
 ```
 
+In a base résumé, a bullet can also carry `lanes: [A, B]` to say which lanes it suits; without it, the bullet counts for that résumé's own lane. To keep an old wording off new résumés after a better bullet replaces it, add a pattern to `profile/retired-wordings.yaml`.
+
 Rules the scripts enforce: every master role present with exact employer, title and dates; education exact; one page; font ≥ 10.5pt; numbers and tools traced; location line valid for the work mode; salary equals the posting's max.
 
 ## What build.py writes into profile.json

@@ -78,9 +78,25 @@ class BankTest(unittest.TestCase):
         self.edit_master("Trained support on the new flow.", "Trained support and sales on the new flow.")
         self.assertTrue([e for e in self.build().entries if e.text.startswith("Trained")])
 
+    def test_retired_wordings_stay_out(self):
+        (self.root / "profile" / "retired-wordings.yaml").write_text("patterns:\n  - '\\bgrowing team\\b'\n")
+        self.put("resumes/base/A-implementation.yaml", doc("A", [
+            "Trained support on the new flow.", "Trained support for a growing team."], mode="base"))
+        b = self.build()
+        texts = [e.text for e in b.entries]
+        self.assertIn("Trained support on the new flow.", texts)
+        self.assertFalse([t for t in texts if "growing team" in t])
+        self.assertTrue(any("retired wording" in d for d in b.dropped))
+
+    def test_base_bullet_lanes_override_the_file_lane(self):
+        self.put("resumes/base/A-implementation.yaml", doc("A", [
+            {"text": "Trained support on the new flow.", "lanes": ["B", "D"]}], mode="base"))
+        e = next(x for x in self.build().entries if x.text == "Trained support on the new flow.")
+        self.assertEqual(set(e.lanes), {"B", "D"})
+
     def test_real_bank_drops_nothing_today(self):
         b = bk.build_bank(ROOT, VOCAB)
-        self.assertEqual([d for d in b.dropped if "wording" in d], [])
+        self.assertEqual([d for d in b.dropped if "wording" in d and "retired wording" not in d], [])
 
     def test_untraceable_number_dropped_and_counted(self):
         self.put("resumes/base/A-implementation.yaml", doc("A", ["Migrated 42 customer accounts.", "Trained support on the new flow."], mode="base"))
