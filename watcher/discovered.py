@@ -123,7 +123,10 @@ def why(conn, company, now, cfg, limit=40):
     """Every posting the watcher holds for a company (name or board slug, any case), with what became of it: the
     rule decision, freshness, tailoring, the fit verdict and the send. For "why wasn't this job applied to"."""
     from watcher.text import norm
+    from urllib.parse import quote
     c = norm(company)
+    slug = (company or "").strip().lower()
+    enc = quote(slug).lower()  # a board named with a space is stored as "acme%20ai"
     rows = conn.execute(
         f"SELECT p.key, p.ats, p.board, p.title, p.location, p.workplace, p.published, p.first_seen, p.closed_at, "
         f"p.backlog, d.keep, d.reason, d.lane, d.loc_key, d.decided_at, {db.fresh_sql()} AS fresh, "
@@ -131,11 +134,11 @@ def why(conn, company, now, cfg, limit=40):
         "b.active AS board_active, b.last_polled AS board_polled "
         "FROM postings p LEFT JOIN decisions d ON d.key = p.key LEFT JOIN tailor_jobs t ON t.key = p.key "
         "LEFT JOIN submissions s ON s.key = p.key LEFT JOIN boards b ON b.ats = p.ats AND b.slug = p.board "
-        "WHERE p.company_key = ? OR lower(p.board) = ? ORDER BY COALESCE(p.published, p.first_seen) DESC LIMIT ?",
-        db.fresh_cfg(now, cfg) + (c, (company or "").strip().lower(), limit)).fetchall()
+        "WHERE p.company_key = ? OR lower(p.board) IN (?, ?) ORDER BY COALESCE(p.published, p.first_seen) DESC LIMIT ?",
+        db.fresh_cfg(now, cfg) + (c, slug, enc, limit)).fetchall()
     boards = [dict(r) for r in conn.execute(
-        "SELECT ats, slug, active, last_polled, fail_count, last_status FROM boards WHERE lower(slug) = ? OR lower(slug) = ?",
-        ((company or "").strip().lower(), c.replace(" ", "")))]
+        "SELECT ats, slug, active, last_polled, fail_count, last_status FROM boards WHERE lower(slug) IN (?, ?, ?)",
+        (slug, enc, c.replace(" ", "")))]
     return {"company": company, "postings": [dict(r) for r in rows], "boards": boards,
             "in_cooldown": db.in_cooldown(conn, company or "", now, cfg.cooldown_days, cfg.company_max)}
 

@@ -94,13 +94,14 @@ class DiscoverTest(unittest.TestCase):
         self.assertEqual([tuple(x) for x in r], [("Tabs", 1, db.iso(NOW), 0)])
 
 
-ONE = dict(CFG.feeds, tsenta_split=False, tsenta_gap_s=0)  # the joined search, one query
+ONE = dict(CFG.feeds, tsenta_split=False, tsenta_gap_s=0, tsenta_startup_types=[])  # the joined search, one query
 
 
 class TsentaFeedTest(unittest.TestCase):
     def test_reads_one_search_per_title_and_dedupes(self):
         c = fresh()
-        fc = dict(CFG.feeds, tsenta_search="implementation engineer|solutions engineer|implementation engineer", tsenta_pages=2)
+        fc = dict(CFG.feeds, tsenta_search="implementation engineer|solutions engineer|implementation engineer", tsenta_pages=2,
+                  tsenta_startup_types=[])
         client = FakeClient([job("a1")])
         slept = []
         stats = feeds.tsenta_tick(c, NOW, CFG, FLAGS, client, fc, sleep=slept.append)
@@ -108,6 +109,25 @@ class TsentaFeedTest(unittest.TestCase):
         self.assertEqual(terms, ["implementation engineer", "solutions engineer"])  # hasMore false ends a title's pages
         self.assertEqual((stats["searches"], stats["read"], stats["seen_this_run"], stats["kept"]), (2, 2, 1, 1))
         self.assertEqual(slept, [2.0])
+
+    def test_each_title_is_searched_again_among_startups(self):
+        c = fresh()
+        client = FakeClient([job("a1")])
+        stats = feeds.tsenta_tick(c, NOW, CFG, FLAGS, client, dict(ONE, tsenta_startup_types=["early_startup"]))
+        args = [a for t, a in client.calls if t == "get-job-recommendations"]
+        self.assertEqual([a.get("companyTypes") for a in args], [None, ["early_startup"]])
+        self.assertEqual((stats["startup_searches"], stats["startup_new"], stats["kept"]), (1, 0, 1))
+
+    def test_a_job_dropped_under_the_old_years_limit_is_judged_again_once(self):
+        c = fresh()
+        client = FakeClient([job("a1")], texts={"a1": TEXT + " Requires 8+ years of experience."})
+        feeds.tsenta_tick(c, NOW, CFG, FLAGS, client, ONE)
+        self.assertEqual(feeds.tsenta_tick(c, NOW, CFG, FLAGS, client, ONE)["known"], 1)
+        c.execute("UPDATE decisions SET keep = 0, reason = 'years'")
+        later = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
+        stats = feeds.tsenta_tick(c, later, CFG, FLAGS, client, ONE)
+        self.assertEqual((stats["judged"], stats["drop:years"]), (1, 0))
+        self.assertEqual(feeds.tsenta_tick(c, later, CFG, FLAGS, client, ONE)["known"], 1)
 
     def test_indeed_jobs_are_counted_and_judged(self):
         c = fresh()

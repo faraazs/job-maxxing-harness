@@ -5,7 +5,7 @@
 schema: 1
 source:
   file: profile/master-resume.md
-  sha: 95be1e55e68f9b9f4ca4a8d2cb2cf9a649dcbf0e
+  sha: bd772f9ea4ea673d71e6b12b56c305dfcc331e94
 roles:
 - id: fernhill-software
   company: Fernhill Software

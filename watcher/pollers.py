@@ -1,6 +1,7 @@
 """List one ATS board as Postings (Greenhouse, Ashby, Lever, Workable). Workable is read through
 the public widget feed its careers pages use."""
 import re
+import urllib.parse
 from datetime import datetime, timezone
 
 from watcher.http import get_json
@@ -49,7 +50,8 @@ def _ashby(slug, d):
         comp = [c for c in ((j.get("compensation") or {}).get("summaryComponents") or []) if c.get("compensationType") == "Salary"]
         out.append(Posting(ats="ashby", board=slug, job_id=str(j.get("id")), title=j.get("title", ""), url=j.get("jobUrl", ""),
                            location=" | ".join(locs), workplace=j.get("workplaceType") or "", published=_dt(j.get("publishedAt")),
-                           comp=comp, text=j.get("descriptionPlain") or strip_html(j.get("descriptionHtml")), company=slug,
+                           comp=comp, text=j.get("descriptionPlain") or strip_html(j.get("descriptionHtml")),
+                           company=urllib.parse.unquote(slug),  # "acme%20ai" on a board named with a space
                            n_locations=max(1, len(locs))))
     return out
 
@@ -66,7 +68,7 @@ def _lever(slug, d):
         out.append(Posting(ats="lever", board=slug, job_id=str(j.get("id")), title=j.get("text", ""), url=j.get("hostedUrl", ""),
                            location=" | ".join(locs), workplace=WORKPLACE.get(str(j.get("workplaceType", "")).lower(), ""),
                            published=_dt(j.get("createdAt")), comp=[j["salaryRange"]] if j.get("salaryRange") else [],
-                           text=text, company=slug, n_locations=max(1, len(locs))))
+                           text=text, company=urllib.parse.unquote(slug), n_locations=max(1, len(locs))))
     return out
 
 

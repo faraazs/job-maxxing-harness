@@ -2,7 +2,7 @@
 
 Wellfound guards its pages with DataDome, which turns away server addresses and scripted HTTP clients, so this drives
 the Mac's own Google Chrome (Playwright, channel "chrome", signed out, a profile of its own) from home. It opens the
-remote listing page of each lane title (feeds.wellfound_roles in the watcher config), takes the jobs the page carries
+listing page of each lane title (feeds.wellfound_roles in the watcher config), takes the jobs the page carries
 (id, title, company, size, pay, location, date) and PUTs them to /v1/feeds/wellfound. The watcher prechecks them, reads
 each kept job's text through Tsenta and judges it like a feed job (watcher/wellfound.py). It never opens a job page,
 never signs in and never applies. One page every 8 to 15 s; a DataDome challenge ends the run and is reported.
@@ -22,6 +22,7 @@ import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -30,8 +31,17 @@ from watcher.config import load_config  # noqa: E402
 
 URL = os.environ.get("WATCHER_URL", "").rstrip("/")  # your watcher's address, set by the setup skill
 PROFILE = Path.home() / ".config" / "job-watcher" / "wellfound-chrome"
-LISTING = "https://wellfound.com/role/r/{role}"
+SITE = "https://wellfound.com"
+CHUNK = 300  # the watcher takes at most this many jobs per upload (watcher/wellfound.py MAX_UPLOAD)
 _JOB_HREF = re.compile(r"/jobs/(\d{4,12})-([\w-]+)")
+
+
+def listing_path(role):
+    """The page for a feeds.wellfound_roles entry: a remote role page, a role in a city ("ai-engineer/new-york"), or
+    the general remote list ("remote")."""
+    if role == "remote":
+        return "/remote"
+    return f"/role/l/{role}" if "/" in role else f"/role/r/{role}"
 
 
 def _json_val(v):
@@ -66,7 +76,8 @@ def jobs_from_next_data(data):
             j = cache.get(ref.get("__ref")) if isinstance(ref, dict) and "__ref" in ref else ref
             if not isinstance(j, dict) or not j.get("id") or not j.get("title") or not j.get("slug"):
                 continue
-            locs = _json_val(j.get("locationNames")) or []
+            # a remote-only job can leave locationNames empty and name its countries here instead
+            locs = _json_val(j.get("locationNames")) or _json_val(j.get("acceptedRemoteLocationNames")) or []
             started = j.get("liveStartAt") or j.get("createdAt")
             date = None
             if isinstance(started, (int, float)):
@@ -86,7 +97,7 @@ def collect(page, roles, gap=(8, 15)):
     for i, role in enumerate(roles):
         if i:
             time.sleep(random.uniform(*gap))
-        resp = page.goto(LISTING.format(role=role), wait_until="domcontentloaded", timeout=45000)
+        resp = page.goto(SITE + listing_path(role), wait_until="domcontentloaded", timeout=45000)
         stats["pages"] += 1
         status = resp.status if resp else 0
         html = page.content()
@@ -94,6 +105,11 @@ def collect(page, roles, gap=(8, 15)):
             error = f"DataDome challenge on {role} (HTTP {status})"
             stats["blocked"] += 1
             break
+        if urlsplit(page.url).path.rstrip("/") != listing_path(role):
+            # Wellfound sends a role it has no page for to the general remote list
+            stats["redirected"] += 1
+            stats[f"redirected:{role}"] = 1
+            continue
         found = []
         raw = page.evaluate("() => { const e = document.getElementById('__NEXT_DATA__'); return e ? e.textContent : null }")
         if raw:
@@ -113,7 +129,7 @@ def collect(page, roles, gap=(8, 15)):
 
 
 def put(jobs, stats, error, token):
-    body = json.dumps({"jobs": jobs[:300], "stats": stats, "error": error}).encode()
+    body = json.dumps({"jobs": jobs, "stats": stats, "error": error}).encode()
     req = urllib.request.Request(URL + "/v1/feeds/wellfound", data=body, method="PUT",
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
     with urllib.request.urlopen(req, timeout=120) as r:
@@ -133,7 +149,7 @@ def main():
             jobs, stats, error = collect(page, roles)
         finally:
             ctx.close()
-    res = put(jobs, stats, error, token)
+    res = [put(jobs[i:i + CHUNK], stats if i == 0 else {}, error, token) for i in range(0, max(len(jobs), 1), CHUNK)]
     print(json.dumps({"sent": len(jobs), "error": error, "watcher": res}))
 
 

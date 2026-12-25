@@ -10,7 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from watcher import db, rules, tsenta_auth
+from watcher import db, intro, rules, tsenta_auth
 from watcher.submit import SubmitResult, submit_application
 from watcher.fit import WOULD_APPLY, no_verdict, would_apply
 from watcher.text import norm
@@ -442,7 +442,7 @@ def _next(conn, since, now, mode, cfg, files_dir, engines, fresh_after=None):
             "SELECT j.key FROM tailor_jobs j JOIN decisions d ON d.key = j.key JOIN postings p ON p.key = j.key "
             "LEFT JOIN submissions s ON s.key = j.key "
             "WHERE j.state = 'done' AND (j.updated_at >= ? OR j.key IN (SELECT key FROM requeued)) "
-            f"AND (s.key IS NULL OR (s.state = 'retry' AND s.decided_at < ?)) {newer}"
+            f"AND (s.key IS NULL OR (s.state = 'retry' AND s.decided_at < ?)) AND {intro.held_sql(cfg)} {newer}"
             f"ORDER BY substr({at}, 1, 13) DESC, j.fit DESC, {at} DESC, d.rank DESC, j.updated_at LIMIT 1",
             (db.iso(since), db.iso(now - STUCK_AFTER), *args)).fetchone()
         if not r:

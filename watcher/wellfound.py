@@ -23,7 +23,9 @@ log = logging.getLogger("watcher.wellfound")
 SOURCE = "wellfound"
 SENDER = "wellfound.com"
 JOB_URL = "https://wellfound.com/jobs/{id}-{slug}"
-_LINK = re.compile(r"wellfound\.com/jobs(?:/|\?job_listing_slug=)(\d{4,12})-([\w-]+)", re.I)
+_LINK = re.compile(r"wellfound\.com/jobs(?:/|\?(?:[^\s>]*&)?job_listing_slug=)(\d{4,12})-([\w-]+)", re.I)
+# A sponsored job's link hides its id, so it can't be applied to; its lines must not run into the next job's.
+_AD_LINK = re.compile(r"wellfound\.com/job_ads/", re.I)
 _PAY = re.compile(r"^\$\s*(\d+(?:\.\d+)?)\s*(k?)\s*[–-]\s*\$?\s*(\d+(?:\.\d+)?)\s*(k?)$", re.I)
 _SIZE = re.compile(r"^(.+?)\s*/\s*([\d,]+(?:\s*-\s*[\d,]+)?\+?)\s+Employees?$", re.I)
 SKIP_LINES = re.compile(r"^(learn more|our take|actively hiring|ready to interview|hi .*|i've found .*)", re.I)
@@ -56,7 +58,9 @@ def parse_alert(text):
     for ln in lines:
         m = _LINK.search(ln)
         if not m:
-            if ln:
+            if _AD_LINK.search(ln):
+                block = []
+            elif ln:
                 block.append(ln)
             continue
         jid, slug = m.group(1), m.group(2).lower()
@@ -104,7 +108,7 @@ def tick(conn, now, cfg, flags, client, feed_cfg, stats=None):
     stats = Counter() if stats is None else stats
     days = int(feed_cfg.get("wellfound_days", 3))
     for m in _messages(client, days):
-        if not m.get("id") or conn.execute("SELECT 1 FROM claims WHERE kind = 'wellfound_mail' AND key = ?", (m["id"],)).fetchone():
+        if not m.get("id") or conn.execute("SELECT 1 FROM claims WHERE kind = 'wellfound_mail2' AND key = ?", (m["id"],)).fetchone():
             stats["mail_seen"] += 1
             continue
         stats["mail"] += 1
@@ -130,7 +134,7 @@ def tick(conn, now, cfg, flags, client, feed_cfg, stats=None):
                 continue
             p.text = text
             feeds.judge(conn, p, cfg, flags, now, stats)
-        db.claim_once(conn, "wellfound_mail", m["id"], now)
+        db.claim_once(conn, "wellfound_mail2", m["id"], now)
     return stats
 
 

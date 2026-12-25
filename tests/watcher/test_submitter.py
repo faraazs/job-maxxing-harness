@@ -316,6 +316,14 @@ class StepTest(Fixture, unittest.TestCase):
         self.assertIsNone(sm.step(self.c, NOW, CFG, {}, Boom(), Alerts(), self.files, submit=FakeSubmit()))
         self.assertIsNone(self.row("ashby:acme:1"))
 
+    def test_wellfound_forms_wait_with_no_row_until_our_answers_are_on(self):
+        k = self.job()
+        self.c.execute("UPDATE postings SET url = 'https://wellfound.com/jobs/1-solutions-engineer' WHERE key = ?", (k,))
+        self.step(cfg=dataclasses.replace(STEP_CFG, intro_messages=False))
+        self.assertEqual((self.submit.calls, self.row(k)), ([], None))
+        self.step(cfg=dataclasses.replace(STEP_CFG, intro_messages=True))
+        self.assertEqual(self.row(k)["state"], "submitted")
+
     def test_both_switches_means_dry_run(self):
         k = self.job()
         self.step(env={**LIVE, **DRY})

@@ -33,8 +33,8 @@ class EvaluateTest(unittest.TestCase):
         cases = [
             ("no_lane", P(title="Office Manager"), ctx()),
             ("blocklist", P(company="Tidewater Labs", board="tidewaterlabs"), ctx()),
-            ("level", P(title="Staff Implementation Engineer"), ctx()),
-            ("years", P(text="You bring 8+ years of experience."), ctx()),
+            ("level", P(title="Principal Implementation Engineer"), ctx()),
+            ("years", P(text="You bring 9+ years of experience."), ctx()),
             ("location", P(location="Denver, CO", workplace="OnSite"), ctx()),  # a US city that isn't on the list
             ("lane_b_held", P(title="Solutions Engineer"), ctx()),
             ("cooldown", P(), ctx(in_cooldown=True)),
@@ -78,8 +78,15 @@ class EvaluateTest(unittest.TestCase):
         six = "Requires 6+ years of experience."
         self.assertTrue(evaluate(P(title="Senior Implementation Engineer", text=six), ctx()).keep)
         self.assertTrue(evaluate(P(title="Senior Forward Deployed Engineer", text=six), ctx()).keep)
-        self.assertEqual(evaluate(P(title="Senior Forward Deployed Engineer", text="8+ years of experience."), ctx()).reason, "years")
-        self.assertEqual(evaluate(P(title="Staff Analytics Engineer"), ctx()).reason, "level")
+        self.assertEqual(evaluate(P(title="Senior Forward Deployed Engineer", text="10+ years of experience."), ctx()).reason, "years")
+
+    def test_staff_titles_and_eight_years_are_left_to_the_verdict(self):
+        eight = "Requires 8+ years of experience."
+        self.assertTrue(evaluate(P(title="Staff Forward Deployed Engineer", text=eight), ctx()).keep)
+        self.assertTrue(evaluate(P(title="Member of Technical Staff, Forward Deployed Engineer"), ctx()).keep)
+        self.assertEqual(evaluate(P(title="Staff Analytics Engineer", text="9+ years of experience."), ctx()).reason, "years")
+        for title in ("Principal Analytics Engineer", "Director, Implementation Engineer"):
+            self.assertFalse(evaluate(P(title=title), ctx()).keep, title)
 
     def test_salary_floor_lifts_no_salary(self):
         p = P(comp=[], text="Competitive pay. 3+ years of experience.")
@@ -106,7 +113,8 @@ class PrecheckTest(unittest.TestCase):
         self.assertFalse(precheck("Office Manager", "Remote - US", "Remote", CFG, f))
         self.assertFalse(precheck("Implementation Engineer", "Denver, CO", "OnSite", CFG, f))
         self.assertTrue(precheck("Implementation Engineer", "Austin, TX", "OnSite", CFG, f))  # a relocation city
-        self.assertFalse(precheck("Staff Implementation Engineer", "Remote - US", "Remote", CFG, f))
+        self.assertTrue(precheck("Staff Implementation Engineer", "Remote - US", "Remote", CFG, f))
+        self.assertFalse(precheck("Principal Implementation Engineer", "Remote - US", "Remote", CFG, f))
         self.assertFalse(precheck("Solutions Engineer", "Remote - US", "Remote", CFG, f))
         self.assertTrue(precheck("Solutions Architect", "Remote - US", "Remote", CFG, f))
 
