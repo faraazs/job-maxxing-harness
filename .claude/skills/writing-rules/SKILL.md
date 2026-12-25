@@ -46,7 +46,7 @@ From a study of 61,608 stories by humans and five models (UMD and Google DeepMin
 | 20 | Every paragraph bent back to one theme ("fit", "the same instinct", "which is exactly what you need") | Let each fact stand on its own. Don't add connective tissue that tells the reader how pieces relate |
 | 21 | Metaphor and extended conceits: north star, bridge the gap, engine, DNA, muscle, journey, fuel, spark, "at the heart of"; a figure carried across sentences | Use the literal words. Business writing needs no figures of speech |
 | 22 | One earnest register throughout; trait labels ("I'm a natural problem-solver", "I thrive in…", "at heart"); feelings told through the body ("lit me up") | Write how the candidate talks: contractions, plain words, real tool and company names, a dry aside if it's theirs. Show the trait through what they did |
-| 23 | Claude's own fingerprint: most sentences 21 to 35 words, stacked subordinate clauses, frequent parenthetical asides, abstract nouns, summary in place of a moment, and every paragraph the same weight | Most sentences under 20 words, one idea each. At most two asides. Concrete nouns. Give one moment real detail (what was on the screen, who asked, what number moved) and keep the rest short |
+| 23 | The model's own fingerprint (measured on Claude; other models share most of it): most sentences 21 to 35 words, stacked subordinate clauses, frequent parenthetical asides, abstract nouns, summary in place of a moment, and every paragraph the same weight | Most sentences under 20 words, one idea each. At most two asides. Concrete nouns. Give one moment real detail (what was on the screen, who asked, what number moved) and keep the rest short |
 
 ### Shape tells in live letters (2026-12-18 review)
 

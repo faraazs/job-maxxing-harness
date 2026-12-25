@@ -1,0 +1,5 @@
+# Added to gemini-policy.toml for the discovery prompt, which searches the web.
+[[rule]]
+toolName = ["google_web_search", "web_fetch"]
+decision = "allow"
+priority = 100

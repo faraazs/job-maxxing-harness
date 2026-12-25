@@ -4,7 +4,7 @@ The watcher reads company job boards on Greenhouse, Ashby, Lever and Workable th
 
 - **Tsenta's job feed** (`feeds.tsenta_*` in watcher.yaml): every job there on one of those four systems puts its company's board on the active list.
 - **Remote job boards** (`feeds.remote_sources`): Remotive, Himalayas, Remote OK, Jobicy and We Work Remotely, read for the company boards their jobs link to.
-- **The discovery routine** (optional, `tools/cloud/discovery-prompt.md`): searches the web daily for new companies.
+- **The discovery run** (optional, `tools/cloud/discovery-prompt.md`): searches the web daily for new companies.
 - **The pool:** every `ats,slug` CSV in `data/boards/`. The nightly sweep tries each pool board and keeps the ones with a matching posting.
 
 The repo ships an empty `data/boards/pool.csv`, so the first days rely on the feeds. To start with a large pool:

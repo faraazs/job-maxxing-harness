@@ -1,6 +1,10 @@
 # Tailoring on GitHub Actions: copy this file to .github/workflows/tailor-worker.yml in your private repo.
-# Every 15 minutes it takes at most one batch from your watcher (TAILOR_MODE=pull) and tailors it with Claude Code.
-# Repository secrets: WATCHER_URL, BATCH_API_TOKEN, ANTHROPIC_API_KEY.
+# Every 15 minutes it takes at most one batch from your watcher (TAILOR_MODE=pull) and tailors it with an AI
+# coding agent. It is set up for Claude Code. For another agent, change the three lines marked "agent:":
+#   Codex       npm install -g @openai/codex        TAILOR_AGENT: codex      CODEX_API_KEY
+#   Gemini CLI  npm install -g @google/gemini-cli   TAILOR_AGENT: gemini     GEMINI_API_KEY
+#   OpenCode    npm install -g opencode-ai          TAILOR_AGENT: opencode   your provider's key, and TAILOR_MODEL
+# Repository secrets: WATCHER_URL, BATCH_API_TOKEN and the agent's API key.
 name: tailor-worker
 on:
   schedule:
@@ -23,11 +27,12 @@ jobs:
           sudo apt-get update -y
           sudo apt-get install -y poppler-utils fonts-liberation
           pip install -r requirements.txt jinja2
-          npm install -g @anthropic-ai/claude-code
+          npm install -g @anthropic-ai/claude-code  # agent: its install command
       - name: Tailor one batch
         env:
           WATCHER_URL: ${{ secrets.WATCHER_URL }}
           BATCH_API_TOKEN: ${{ secrets.BATCH_API_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TAILOR_AGENT: claude  # agent: its name
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # agent: its key
           CHROME_BIN: /usr/bin/google-chrome
         run: python3 tools/worker/tailor_worker.py --once

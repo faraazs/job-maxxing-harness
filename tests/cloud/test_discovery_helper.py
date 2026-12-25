@@ -60,6 +60,10 @@ class DiscoveryHelperTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("HTTP 401", err)
 
+    def test_targets_carry_the_local_time(self):
+        t = json.loads(run(["targets"], Calls())[1])
+        self.assertRegex(t["now"], r"^\d{4}-\d\d-\d\d \d\d:\d\d \S+ \w+day$")
+
     def test_known_and_status(self):
         calls = Calls({"total": 1, "boards": ["ashby/acme"], "added_24h": 1})
         self.assertEqual(json.loads(run(["known"], calls)[1]), {"total": 1, "boards": ["ashby/acme"]})

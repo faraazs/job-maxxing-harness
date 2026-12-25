@@ -8,7 +8,7 @@ description: Optional, claude.ai only. Use when seeding, refreshing or folding t
 The board is an editing view of `profile/master-resume.md` and `profile/facts.yaml`. The files stay the source of truth: the resume-tailor and cover-letter skills, the tailoring runner and the watcher (`watcher/master.py`) all read them from `main`, never the board. A board edit reaches them only after it is folded into the files, reviewed, committed and merged.
 
 - `profile/master-resume.md` holds every word. `profile/facts.yaml` is the facts bank built from it: one entry per fact with a stable id, plus what the master can't hold (lanes, keywords, keep, alt). Schema: `tools/board/facts-schema.md`.
-- Board: a private claude.ai artifact the user owns. The first seed publishes `tools/board/board.html` with the Artifact tool as a new artifact; save its URL in the project's memory and republish to the same URL after editing the page. Without the Artifact tool, skip this skill: the person edits the master file directly.
+- Board: a private claude.ai artifact the user owns. The first seed publishes `tools/board/board.html` with the Artifact tool as a new artifact; save its URL in the project's memory and republish to the same URL after editing the page. Without the Artifact tool (any agent other than Claude), skip this skill: the person edits the master file directly.
 - Scripts (run them from the project root): `tools/board/master_board.py` (board sync) and `tools/board/facts.py` (master to facts.yaml). Questions the board asks: `tools/board/questions.json`. Tests: `tests/board/`.
 - Working files go in `.board/`, which git ignores.
 

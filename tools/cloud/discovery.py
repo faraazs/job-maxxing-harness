@@ -1,6 +1,6 @@
 """Helper for the discovery routine (tools/cloud/discovery-prompt.md).
 
-  python3 tools/cloud/discovery.py targets            the titles, places, reach list and time zone from the watcher's settings
+  python3 tools/cloud/discovery.py targets            the titles, places, reach list, time zone and local time
   python3 tools/cloud/discovery.py known              prints {"total": n, "boards": ["ats/slug", ...]}: boards earlier runs sent
   python3 tools/cloud/discovery.py put < found.json   {"boards": [{"url" or "ats"+"slug", "company", "source", "size"}]}:
                                                       turns job links into boards, PUTs them, prints the watcher's counts
@@ -16,7 +16,9 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from watcher.feeds import board_from_url  # noqa: E402
@@ -86,8 +88,8 @@ def _why(e):
 
 
 def targets():
-    """What the user wants, from the watcher's settings: role titles, places, reach-list names and the time zone. No
-    personal data: titles and city names only."""
+    """What the user wants, from the watcher's settings: role titles, places, reach-list names, the time zone
+    and the time there now. No personal data: titles and city names only."""
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root))
     from watcher import places
@@ -96,7 +98,8 @@ def targets():
     titles = [t.strip() for t in (cfg.feeds or {}).get("tsenta_search", "").split("|") if t.strip()]
     where = ["remote in the US" if k == "remote" else places.LINES.get(k, k).replace(" (relocating)", "")
              for k in cfg.enabled_locations]
-    return {"titles": titles, "places": where, "reach": [r.get("name") for r in cfg.reach or []], "tz": cfg.tz}
+    return {"titles": titles, "places": where, "reach": [r.get("name") for r in cfg.reach or []], "tz": cfg.tz,
+            "now": f"{datetime.now(ZoneInfo(cfg.tz)):%Y-%m-%d %H:%M %Z %A}"}
 
 
 def main(argv, stdin=sys.stdin, out=sys.stdout, err=sys.stderr, call=call):
