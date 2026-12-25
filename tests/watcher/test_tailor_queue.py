@@ -74,6 +74,39 @@ class TailorQueueTest(unittest.TestCase):
         self.step(NOW, cfg=dataclasses.replace(CFG, intro_messages=True))
         self.assertIn(k, states(self.c))
 
+    def feed_job(self, i, company, title=None, days_old=0, board="feed"):
+        """A kept feed posting (ats tsenta) under the company's written name."""
+        old = add_kept(self.c, i, company=company)
+        key = f"tsenta:{board}:{i}"
+        for table in ("postings", "decisions", "posting_text"):
+            self.c.execute(f"UPDATE {table} SET key = ? WHERE key = ?", (key, old))
+        self.c.execute("UPDATE postings SET ats = 'tsenta', board = ?, published = ? WHERE key = ?",
+                       (board, db.iso(NOW - timedelta(days=days_old)), key))
+        self.c.commit()
+        return key
+
+    def test_a_role_sent_from_the_companys_own_board_is_not_sent_again_from_a_feed(self):
+        mine = add_kept(self.c, 1, company="quillmate-ai")
+        sent(self.c, mine, "quillmate-ai", NOW - timedelta(days=5))
+        again = self.feed_job(2, "Quillmate")
+        other = self.feed_job(3, "Someone Else")
+        eligible = [r["key"] for r in tq._eligible(self.c, NOW, CFG)]
+        self.assertNotIn(again, eligible)
+        self.assertIn(other, eligible)
+
+    def test_a_companys_slots_count_every_spelling_of_its_name(self):
+        for i, name in ((1, "quillmate-ai"), (2, "Quillmate")):
+            sent(self.c, f"x{i}", name, NOW - timedelta(days=5))
+        self.assertTrue(db.in_cooldown(self.c, "Quillmate AI", NOW, CFG.cooldown_days, 2))
+        self.assertNotIn(self.feed_job(3, "Quillmate, Inc."), [r["key"] for r in tq._eligible(self.c, NOW, CFG)])
+
+    def test_wellfound_has_its_own_age_window(self):
+        on = replace(CFG, intro_messages=True, wellfound_max_age_days=30)
+        w, w_old = self.feed_job(1, "One", days_old=20, board="wellfound"), self.feed_job(2, "Two", days_old=31, board="wellfound")
+        f = self.feed_job(3, "Three", days_old=20)
+        self.assertEqual([r["key"] for r in tq._eligible(self.c, NOW, on)], [w])
+        self.assertEqual(tq._eligible(self.c, NOW, replace(on, wellfound_max_age_days=7)), [])
+
     def test_one_in_flight(self):
         add_kept(self.c, 1)
         post = Post()

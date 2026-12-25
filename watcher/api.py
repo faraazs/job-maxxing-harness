@@ -29,7 +29,7 @@ from watcher.level import title_level
 from watcher.master import master_flags
 from watcher.regions import US_RE
 from watcher.salary import other_pay_posted, range_for
-from watcher.text import norm
+from watcher.text import company_id, norm
 from watcher.watchlist import tiers
 
 log = logging.getLogger("watcher.api")
@@ -334,7 +334,7 @@ def _not_queued_why(conn, now, cfg):
                           "WHERE r.kept = 1 AND p.closed_at IS NULL AND j.key IS NULL"):
         why["dropped_on_recheck" if not r["keep"] else "no_text" if r["text"] is None
             else "company_cooldown" if db.in_cooldown(conn, r["company"], now, cfg.cooldown_days, cfg.company_max)
-            else "same_company_in_flight" if load[r["company_key"]] >= cfg.company_max else "ready"] += 1
+            else "same_company_in_flight" if load[company_id(r["company_key"])] >= cfg.company_max else "ready"] += 1
     return dict(why.most_common())
 
 

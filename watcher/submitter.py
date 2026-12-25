@@ -54,7 +54,7 @@ def _company_full(conn, key, company, now, cfg):
     all company_max slots. A send still settling counts once."""
     in_flight = {r[0] for r in conn.execute(
         "SELECT s.key FROM submissions s JOIN postings p ON p.key = s.key JOIN postings me ON me.key = ? "
-        f"WHERE p.company_key = me.company_key AND s.key != ? AND s.mode = 'live' AND s.state IN ({', '.join('?' * len(IN_FLIGHT))}) "
+        f"WHERE company_id(p.company_key) = company_id(me.company_key) AND s.key != ? AND s.mode = 'live' AND s.state IN ({', '.join('?' * len(IN_FLIGHT))}) "
         "AND s.decided_at >= ?", (key, key, *IN_FLIGHT, db.iso(now - timedelta(days=cfg.cooldown_days))))}
     others = (db.sent_keys(conn, norm(company), now, cfg.cooldown_days) | in_flight) - {key}
     return len(others) >= cfg.company_max
@@ -90,8 +90,12 @@ def _quick_reason(conn, key, j, now, cfg, engines):
         return "reach"
     days = db.max_age(cfg, (getattr(cfg, "feed_small_window", False) and j["ats"] in ("tsenta", "linkedin"))
                       or db.posting_is_small(conn, j["ats"], j["board"], j["company"]))
+    if j["ats"] == "tsenta" and j["board"] == "wellfound":
+        days = max(days, cfg.wellfound_max_age_days)
     if not db.within_age(j["published"], j["first_seen"], j["backlog"], now, days):
         return "too_old"
+    if db.role_sent_elsewhere(conn, key, now, cfg.cooldown_days):
+        return "role_sent"
     if j["fit"] is None or j["fit"] < WOULD_APPLY:
         return "low_fit"
     if not would_apply(j["fit"], j["verdict"]):
@@ -669,7 +673,7 @@ def follow_up(conn, now, env, client, alert, daily=False):
             if freed:  # the slot this send held is free, once, so jobs it pushed out at its company get another look
                 conn.execute(
                     "DELETE FROM submissions WHERE state = 'skipped' AND reason = 'cooldown' AND key IN (SELECT p.key FROM "
-                    "postings p JOIN postings me ON me.key = ? WHERE p.company_key = me.company_key)", (r["key"],))
+                    "postings p JOIN postings me ON me.key = ? WHERE company_id(p.company_key) = company_id(me.company_key))", (r["key"],))
             conn.commit()
             if db.claim_once(conn, "submit_alert", f"{r['key']}:failed", now):
                 alert("Tsenta couldn't send an application", f"{_who(job)}: Tsenta reports the send failed. "

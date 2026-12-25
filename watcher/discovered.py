@@ -130,7 +130,7 @@ def why(conn, company, now, cfg, limit=40):
     rows = conn.execute(
         f"SELECT p.key, p.ats, p.board, p.title, p.location, p.workplace, p.published, p.first_seen, p.closed_at, "
         f"p.backlog, d.keep, d.reason, d.lane, d.loc_key, d.decided_at, {db.fresh_sql()} AS fresh, "
-        "t.state AS tailor, t.fit, t.verdict, s.state AS send, s.reason AS send_reason, "
+        "t.state AS tailor, t.fit, t.verdict, s.state AS send, s.status AS send_status, s.reason AS send_reason, "
         "b.active AS board_active, b.last_polled AS board_polled "
         "FROM postings p LEFT JOIN decisions d ON d.key = p.key LEFT JOIN tailor_jobs t ON t.key = p.key "
         "LEFT JOIN submissions s ON s.key = p.key LEFT JOIN boards b ON b.ats = p.ats AND b.slug = p.board "

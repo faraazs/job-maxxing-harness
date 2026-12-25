@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 from watcher import db, intro, rules
 from watcher.fit import WOULD_APPLY
 from watcher.keys import key_slug
-from watcher.text import norm
+from watcher.text import company_id, norm
 
 log = logging.getLogger(__name__)
 FINAL = ("done", "stopped", "failed_check", "failed")
@@ -54,7 +54,7 @@ SETTLING = ("submitting", "retry", "unknown")  # the submitter's in-flight state
 
 
 def company_load(conn, now, cfg):
-    """Jobs per company that take one of its company_max slots: sent in the cooldown window (not failed), or in flight
+    """Jobs per company (text.company_id) that take one of its company_max slots: sent in the cooldown window (not failed), or in flight
     (queued, in a batch, tailored and still sendable: open and inside the posting age, or a send still settling within
     the cooldown window, as the gate counts it). A send still settling counts once."""
     keys = {}
@@ -68,7 +68,7 @@ def company_load(conn, now, cfg):
     sent = conn.execute("SELECT key, company_key FROM applications WHERE submitted_at >= ? "
                         "AND COALESCE(status, '') != 'failed'", (cooldown,)).fetchall()
     for key, company in [*in_flight, *sent]:
-        keys.setdefault(company, set()).add(key)
+        keys.setdefault(company_id(company), set()).add(key)
     return Counter({company: len(k) for company, k in keys.items()})
 
 
@@ -96,7 +96,8 @@ def _eligible(conn, now, cfg, write=False):
         db.fresh_cfg(now, cfg)).fetchall()
     rows = _recheck(conn, rows, cfg, write)
     load = company_load(conn, now, cfg)
-    return [r for r in rows if (r["ats"], r["board"]) not in reach and load[r["company_key"]] < cfg.company_max]
+    return [r for r in rows if (r["ats"], r["board"]) not in reach and load[company_id(r["company_key"])] < cfg.company_max
+            and not db.role_sent_elsewhere(conn, r["key"], now, cfg.cooldown_days)]
 
 
 def _recheck(conn, rows, cfg, write):
@@ -142,10 +143,10 @@ def enqueue_kept(conn, now, cfg, env=None):
     for r in _eligible(conn, now, cfg, write=True):
         if len(rows) >= room:
             break
-        if load[r["company_key"]] >= cfg.company_max or (r["backlog"] and backlog_room <= 0):
+        if load[company_id(r["company_key"])] >= cfg.company_max or (r["backlog"] and backlog_room <= 0):
             continue
         backlog_room -= r["backlog"]
-        load[r["company_key"]] += 1
+        load[company_id(r["company_key"])] += 1
         rows.append(r)
     for r in rows:
         conn.execute("INSERT INTO tailor_jobs (key, slug, state, engine, attempts, queued_at, updated_at) "

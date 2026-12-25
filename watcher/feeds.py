@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 from watcher import db
 from watcher.models import Board, Posting
 from watcher.rules import RuleContext, evaluate, precheck
-from watcher.text import norm, norm_title, strip_html
+from watcher.text import company_id, norm, norm_title, strip_html
 
 log = logging.getLogger("watcher.feeds")
 
@@ -84,7 +84,8 @@ def is_duplicate(conn, p):
     m = _GH_JID.search(p.url or "")
     if m and conn.execute("SELECT 1 FROM postings WHERE ats = 'greenhouse' AND job_id = ? LIMIT 1", (m.group(1),)).fetchone():
         return True
-    return db.identical_open_reqs(conn, p.company, norm_title(p.title)) > 0
+    return conn.execute("SELECT 1 FROM postings WHERE norm_title = ? AND closed_at IS NULL AND company_id(company_key) = ? "
+                        "LIMIT 1", (norm_title(p.title), company_id(p.company))).fetchone() is not None
 
 
 def route(conn, p, cfg, flags, now, stats):
@@ -187,7 +188,7 @@ def _untailored_why(conn, now=None):
         if not r["fresh"]:
             age = (now - db.parse(r["published"])).days if r["published"] else None
             why[f"stale:{age}d" if age is not None else "stale:undated"] += 1
-        elif load[r["company_key"]] >= cfg.company_max:
+        elif load[company_id(r["company_key"])] >= cfg.company_max:
             why["company_slots"] += 1
         else:
             why["eligible"] += 1
