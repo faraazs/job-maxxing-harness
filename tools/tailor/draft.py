@@ -177,7 +177,7 @@ def write_brief(folder, job, doc, on_page, left_out_ids, by_id, matched, missed,
     lines += ["", "## Candidate skills"]
     lines += [f"- {s['label']}: {', '.join(s['items'])}" for s in skills]
     lines += ["", "## Cover letter",
-              "Write `cover-letter.txt` by the cover-letter skill (the form has a letter field), then add its "
+              "Write `cover-letter.txt` by the cover-letter skill (the form has a letter field, or may have one), then add its "
               "`## Cover letter` section to `notes.md` before `finish`: check.py fails the letter without it."
               if letter else "Not needed.", ""]
     if intro:

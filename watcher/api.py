@@ -45,16 +45,23 @@ _FILE_PATH = re.compile(r"^/v1/applications/([^/]+)/([^/]+)$")
 _APPMAIL_THREAD = re.compile(r"^/v1/appmail/threads/([A-Za-z0-9]{6,40})$")
 
 
-def letter_for(questions, policy):
+# Forms that rarely take a letter, so an unread one there isn't worth writing a letter for.
+NO_LETTER_HOSTS = re.compile(r"(?:^|\.)(?:lever\.co|myworkdayjobs\.com|myworkdaysite\.com)$", re.I)
+
+
+def letter_for(questions, policy, url=None):
     """Whether to write a cover letter. required_only: a Greenhouse question naming a cover letter is required
     (the poller marks required labels with a trailing ' *'). any_field: any question names one, required or not,
-    since Tsenta writes its own letter into an optional field when we send none."""
+    since Tsenta writes its own letter into an optional field when we send none. any_or_unknown: any_field, plus every
+    form whose questions were never read (all but Greenhouse's), since those can hold a letter field nobody saw."""
     if policy == "always":
         return True
     if policy == "never":
         return False
     named = [q for q in questions or [] if re.search(r"cover letter", q, re.I)]
-    if policy == "any_field":
+    if policy == "any_or_unknown" and not questions:
+        return not NO_LETTER_HOSTS.search(urllib.parse.urlsplit(url or "").hostname or "")
+    if policy in ("any_field", "any_or_unknown"):
         return bool(named)
     return any(q.rstrip().endswith("*") for q in named)
 
@@ -85,7 +92,7 @@ def batch_json(conn, bid, policy, floor=None, now=None, intro_messages=False):
                "location": r["location"], "workplace": effective_workplace(r["text"], r["workplace"]) or r["workplace"],
                "published": r["published"],
                "comp": json.loads(r["comp"] or "[]"), "lane": r["lane"], "loc_key": r["loc_key"],
-               "text": r["text"], "questions": qs, "letter": letter_for(qs, policy),
+               "text": r["text"], "questions": qs, "letter": letter_for(qs, policy, r["url"]),
                "intro": wants_intro(r["url"], intro_messages)}
         est = _pay_estimate(conn, job, r, floor)
         if est:

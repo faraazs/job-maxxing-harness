@@ -78,11 +78,13 @@ class GateTest(Fixture, unittest.TestCase):
         self.assertIsNone(self.gate(self.job(i=2, company="beta", questions=["Cover Letter *"], cover=True)))
 
     def test_an_optional_letter_field_needs_our_letter(self):
-        # The shipped policy is any_field: an optional field gets our letter, or Tsenta fills it with its own.
-        self.assertEqual(CFG.cover_letter, "any_field")
+        # The shipped policy is any_or_unknown: an optional field gets our letter, or Tsenta fills it with its own.
+        self.assertEqual(CFG.cover_letter, "any_or_unknown")
         self.assertEqual(self.gate(self.job(questions=["First Name *", "Cover Letter"])), "letter_missing")
         self.assertIsNone(self.gate(self.job(i=2, company="beta", questions=["Cover Letter"], cover=True)))
         self.assertIsNone(self.gate(self.job(i=3, company="gamma", questions=["First Name *"])))
+        # A form nobody read never holds a job here: the batch's own check asks for that letter.
+        self.assertIsNone(self.gate(self.job(i=4, company="delta", questions=[])))
 
     def test_closed(self):
         k = self.job()

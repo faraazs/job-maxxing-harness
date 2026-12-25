@@ -234,6 +234,13 @@ class TailorApiTest(unittest.TestCase):
         self.assertTrue(letter_for(["Cover Letter *"], "any_field"))
         self.assertFalse(letter_for(["First Name *", "Resume/CV *"], "any_field"))
         self.assertFalse(letter_for([], "any_field"))
+        # any_or_unknown: a form nobody read may hold a letter field
+        self.assertTrue(letter_for(["Cover Letter"], "any_or_unknown", "https://job-boards.greenhouse.io/acme/jobs/1"))
+        self.assertFalse(letter_for(["First Name *"], "any_or_unknown", "https://job-boards.greenhouse.io/acme/jobs/1"))
+        self.assertTrue(letter_for([], "any_or_unknown", "https://jobs.ashbyhq.com/acme/1"))
+        self.assertTrue(letter_for([], "any_or_unknown"))
+        self.assertFalse(letter_for([], "any_or_unknown", "https://jobs.lever.co/acme/1"))
+        self.assertFalse(letter_for([], "any_or_unknown", "https://acme.wd1.myworkdayjobs.com/x/job/1"))
 
 
 if __name__ == "__main__":
