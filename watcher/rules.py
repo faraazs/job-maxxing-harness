@@ -13,7 +13,7 @@ from watcher.master import MasterFlags
 from watcher.models import Decision
 from watcher.regions import US_RE
 from watcher.salary import other_pay_posted, posted_range
-from watcher.text import norm
+from watcher.text import norm, norm_title
 
 TRANSPARENT_KEYS = {"remote", "nyc", "la", "san_diego", "sf", "chicago"}  # NY, CA, IL; TX and FL aren't
 # "Senior" in a title never drops a job by itself, in any lane (titles are inflated). The
@@ -51,6 +51,11 @@ def _us(location, workplace):
 def _blocked(p, cfg):
     names = norm(p.company) + " " + norm(p.board)
     return any(b in names for b in cfg.blocklist)
+
+
+def _applied_by_hand(p, cfg):
+    return any(norm(j["company"]) == norm(p.company) and norm_title(j["title"]) == norm_title(p.title)
+               for j in cfg.applied_by_hand)
 
 
 def precheck(title, location, workplace, cfg, flags):
@@ -120,6 +125,8 @@ def evaluate(p, ctx):
         return _drop("no_lane")
     if _blocked(p, cfg):
         return _drop("blocklist", lane)
+    if _applied_by_hand(p, cfg):
+        return _drop("applied_by_hand", lane)
     reason, loc = _posting_rules(p.title, p.location, p.workplace, p.text, cfg, lane)
     if reason:
         return _drop(reason, lane)

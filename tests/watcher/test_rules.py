@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -79,6 +80,13 @@ class EvaluateTest(unittest.TestCase):
         self.assertTrue(evaluate(P(title="Senior Implementation Engineer", text=six), ctx()).keep)
         self.assertTrue(evaluate(P(title="Senior Forward Deployed Engineer", text=six), ctx()).keep)
         self.assertEqual(evaluate(P(title="Senior Forward Deployed Engineer", text="10+ years of experience."), ctx()).reason, "years")
+
+    def test_a_role_sent_by_hand_is_dropped_and_the_companys_others_are_not(self):
+        c = ctx()
+        c.cfg = dataclasses.replace(c.cfg, applied_by_hand=({"company": "Mindful Co", "title": "Forward Deployed Engineer"},))
+        self.assertEqual(evaluate(P(company="Mindful Co", title="Forward Deployed Engineer"), c).reason, "applied_by_hand")
+        self.assertTrue(evaluate(P(company="Mindful Co", title="Implementation Engineer"), c).keep)
+        self.assertTrue(evaluate(P(company="Other Co", title="Forward Deployed Engineer"), c).keep)
 
     def test_staff_titles_and_eight_years_are_left_to_the_verdict(self):
         eight = "Requires 8+ years of experience."
