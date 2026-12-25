@@ -3,7 +3,7 @@
 items (fact audit, read-aloud, cold reader) stay with the writer.
 
 Usage:
-  python3 .claude/skills/writing-rules/lint.py <file.txt> [--kind cover|resume|prose] [--min N] [--max N]
+  python3 .claude/skills/writing-rules/lint.py <file.txt> [--kind cover|intro|resume|prose] [--min N] [--max N]
 
 Exit 1 if any FAIL. WARN lines need a human look but don't fail.
 Patterns are paraphrased from research/writing/anti-ai-prose-rules.md and research/writing/storyscope-findings.md
@@ -24,7 +24,7 @@ FLAG_ON_SIGHT = [
     r"\bstreamlin(e|es|ed|ing)\b", r"\bempower(s|ed|ing)?\b", r"\belevat(e|es|ed|ing)\b", r"\bholistic\b",
     r"\btransformative\b", r"\bimpactful\b", r"\bhoned\b", r"\badept\b", r"\bdeep dive\b", r"\bwealth of\b",
     r"\bunique (blend|combination|mix)\b", r"\bat the intersection of\b", r"\bresonat(e|es|ed)\b",
-    r"\bhit the ground running\b", r"\bunlock(s|ed|ing)?\b", r"\bharness(es|ed|ing)?\b",
+    r"\bhit the ground running\b", r"\bunlock(s|ed|ing)?\b", r"\bharness(ed|ing)\b", r"\b(to|can|could|will|we|you|i|and) harness\b",
     # sincerity and enthusiasm markers: say what the interest is in instead
     r"\b(deeply|truly|genuinely|incredibly)\b", r"\b(excited|thrilled|eager|keen) (to|about|by)\b",
     r"\bwhat (excites|draws|drew|struck) me\b", r"\bdrawn to\b", r"\bcaught my (eye|attention)\b",
@@ -123,7 +123,7 @@ def first_sentence(body):
 
 
 def employer_name(body):
-    m = re.match(r"\s*dear\s+(.+?)\s+(?:team|hiring team|recruiting team)\s*,", body, re.I)
+    m = re.match(r"\s*(?:dear|hi|hello)\s+(.+?)\s+(?:team|hiring team|recruiting team)\s*,", body, re.I)
     return m.group(1).strip() if m else ""
 
 
@@ -147,6 +147,35 @@ def employer_sentences(body):
     return out
 
 
+INTRO_WORDS, INTRO_SENTENCES = (40, 90), 5
+
+
+def lint_intro(body, fails, warns):
+    """The note that goes with an application on a startup board: a few sentences on why them,
+    with the candidate in the first one. Wellfound's "What interests you" box takes it."""
+    lines = [l for l in body.splitlines() if l.strip()]
+    if re.match(r"(hi|hello|dear)\b", lines[0] if lines else "", re.I):  # a chat message; a form's box has no greeting
+        lines = lines[1:]
+    n = len(re.findall(r"\b[\w'’$%.-]+\b", body))
+    if not INTRO_WORDS[0] <= n <= INTRO_WORDS[1]:
+        fails.append(f"{n} words; an intro message runs {INTRO_WORDS[0]} to {INTRO_WORDS[1]}")
+    count = len(sentences(" ".join(lines)))
+    if count > INTRO_SENTENCES:
+        fails.append(f"{count} sentences; keep it to {INTRO_SENTENCES} at most")
+    first = first_sentence(body)
+    if first and not FIRST_PERSON.search(first):
+        fails.append(f"the first sentence is only about the company (no I/my): {first[:90]!r}")
+    if "?" in body:
+        warns.append("ends or turns on a question; use a plain offer or stop on the fact")
+    ads = [m.group(0) for pat in AD_TALK for m in re.finditer(pat, body, re.I)]
+    if ads:
+        fails.append(f"talks about the ad {ads}; write about the work itself")
+    if re.search(r"[$€£]\s?\d|\bsalary\b|\bvisa\b|\S+@\S+\.\w+|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", body, re.I):
+        fails.append("carries pay, visa or contact details; an intro message has none of them")
+    for s in employer_sentences(body):
+        fails.append(f"sentence about the employer with none of the candidate's facts: {s[:80]!r}")
+
+
 def lint(text, kind="prose", wmin=None, wmax=None):
     fails, warns = [], []
     low = text.lower()
@@ -168,7 +197,7 @@ def lint(text, kind="prose", wmin=None, wmax=None):
     elif len(lesson) > 1:
         fails.append(f"{len(lesson)} stated lessons or wrap-ups {[x[0] for x in lesson]}; keep at most one "
                      "(end on facts, not on what they meant)")
-    if kind in ("cover", "prose"):
+    if kind in ("cover", "intro", "prose"):
         lens = [len(s.split()) for s in sentences(text)]
         if len(lens) >= 5:
             med, long_ = statistics.median(lens), sum(1 for x in lens if x > 25)
@@ -235,13 +264,15 @@ def lint(text, kind="prose", wmin=None, wmax=None):
         if first and not FIRST_PERSON.search(first):
             fails.append(f"the first sentence carries none of the candidate's own facts (no I/my): {first[:90]!r}; "
                          "open on their need and the matching fact in one sentence")
+    if kind == "intro":
+        lint_intro(text.strip(), fails, warns)
     return fails, warns
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
-    ap.add_argument("--kind", default="prose", choices=["cover", "resume", "prose"])
+    ap.add_argument("--kind", default="prose", choices=["cover", "intro", "resume", "prose"])
     ap.add_argument("--min", type=int)
     ap.add_argument("--max", type=int)
     a = ap.parse_args()

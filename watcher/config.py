@@ -36,6 +36,7 @@ class Config:
     tailor_daily_cap: int = 18
     backlog_daily_cap: int = 25
     cover_letter: str = "required_only"
+    intro_messages: bool = False  # true: Wellfound jobs get our own "What interests you" answer (watcher/intro.py)
     submit_cap: int = 18
     submit_cap_start: int = 5
     submit_ramp_days: int = 3

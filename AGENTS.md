@@ -14,6 +14,7 @@ Each skill is a folder of plain instructions with a `SKILL.md`. If your tool doe
 | `.claude/skills/setup/SKILL.md` | The person says "set me up", or wants to change targets, places, hosting, alerts or tailoring |
 | `.claude/skills/resume-tailor/SKILL.md` | Making a tailored résumé for a posting, or a base résumé for a lane |
 | `.claude/skills/cover-letter/SKILL.md` | Writing a cover letter |
+| `.claude/skills/intro-message/SKILL.md` | Answering Wellfound's "What interests you" box, or writing a first note to a startup |
 | `.claude/skills/writing-rules/SKILL.md` | Writing anything in the person's voice |
 | `.claude/skills/master-board/SKILL.md` | Claude only: the claude.ai board for editing the master résumé |
 

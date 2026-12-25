@@ -48,7 +48,7 @@ from watcher.salary import bonus_included, range_for, salary_answer  # noqa: E40
 from watcher.pay_estimate import upper_point  # noqa: E402
 
 BATCH_RE = re.compile(r"^b\d{14}[0-9a-f]{4}$")
-FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "check.txt")
+FILES = ("resume.pdf", "resume.yaml", "profile.json", "notes.md", "cover-letter.txt", "intro-message.txt", "check.txt")
 MAX_CHECKS = 3  # the first check plus 2 fix rounds
 CITY = places.LINES
 
@@ -138,6 +138,7 @@ def notes_skeleton(job, loc, rng, now):
         f"- Work mode and location line: {loc[0]} → {loc[1]} (posting: {job.get('location')}; {job.get('workplace') or 'not stated'})",
         f"- Salary max: {salary}",
         f"- Cover letter: {'yes, the application form has a letter field' if job.get('letter') else 'no (no letter field seen on the form)'}",
+        *(["- Intro message: yes, the form asks what interests you about the company"] if job.get("intro") else []),
         "", "## Keywords matched", "", "## Keywords missed", "", "## Tool swaps", "", "## Numbers used", "",
         "## Trimmed by build.py", "",
         "## Check before sending",
@@ -234,7 +235,7 @@ def prepare(bid, root, base, now=None):
         (folder / "posting.md").write_text(posting_md(job))
         loc = location_line(job.get("loc_key"), job.get("workplace"))
         rng = pay_range(job)
-        meta = {k: job.get(k) for k in ("key", "slug", "company", "title", "url", "location", "workplace", "published", "lane", "letter")}
+        meta = {k: job.get(k) for k in ("key", "slug", "company", "title", "url", "location", "workplace", "published", "lane", "letter", "intro")}
         meta.update(batch=bid, work_mode=loc[0] if loc else None, location_line=loc[1] if loc else None,
                     salary_max=salary_answer(rng.hi, job.get("text")) if rng else None, no_posted_range=rng is None)
         est = job.get("pay_estimate") if rng is None else None

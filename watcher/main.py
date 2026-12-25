@@ -319,7 +319,7 @@ def run(cfg=None):
     threading.Thread(target=feeds.feeds_loop, args=(cfg, lambda: _tsenta_client(cfg), stop), daemon=True, name="feeds").start()
     srv = make_server(str(cfg.db_path), cfg.api_token, int(os.environ.get("PORT", "8080")), batch_token=cfg.batch_token,
                       files_dir=os.environ.get("WATCHER_FILES", "/data/applications"), policy=cfg.cover_letter,
-                      master_path=cfg.master_path, appmail=_appmail(os.environ), mainmail=notify.EMAIL,
+                      intro_messages=cfg.intro_messages, master_path=cfg.master_path, appmail=_appmail(os.environ), mainmail=notify.EMAIL,
                       reply_cap=cfg.reply_daily_cap, tz=cfg.tz,
                       push=lambda t, b, p: (notify.EMAIL.send(t, b) if notify.EMAIL else
                                             notify.push(cfg.ntfy_topic, t, b, priority=p)))

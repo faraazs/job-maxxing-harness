@@ -118,6 +118,15 @@ class SubmitTest(unittest.TestCase):
         self.assertIn("result.state", r.detail)
         self.assertNotIn("queued", r.detail)
 
+    def test_a_wellfound_answer_goes_into_the_profile_notes(self):
+        folder = make_folder(cover=False)
+        (folder / "intro-message.txt").write_text("I built\nrollouts like yours.\n")
+        for url, sent in (("https://wellfound.com/jobs/1-x", True), ("https://jobs.lever.co/x/1", False)):
+            c = FakeClient()
+            submit_application(c, folder, url, put=lambda u, b: 200)
+            notes = [a for t, a in c.calls if t == "apply-with-custom-resume"][0]["profile"].get("additionalInfo", "")
+            self.assertEqual("I built rollouts like yours." in notes, sent)
+
     def test_cover_letter_optional(self):
         c = FakeClient()
         submit_application(c, make_folder(cover=False), "https://job", put=lambda u, b: 200)
