@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import logging
 import unittest
@@ -64,6 +65,14 @@ class TailorQueueTest(unittest.TestCase):
         self.step(NOW, post, env={**ENV, "TAILOR_ENABLED": "0"})
         self.step(NOW, post, env={k: v for k, v in ENV.items() if k != "TAILOR_ENABLED"})
         self.assertEqual((states(self.c), post.calls), ({}, []))
+
+    def test_wellfound_forms_wait_until_our_answers_are_on(self):
+        k = add_kept(self.c, 1)
+        self.c.execute("UPDATE postings SET url = 'https://wellfound.com/jobs/1-solutions-engineer' WHERE key = ?", (k,))
+        self.step(NOW, cfg=dataclasses.replace(CFG, intro_messages=False))
+        self.assertEqual(states(self.c), {})
+        self.step(NOW, cfg=dataclasses.replace(CFG, intro_messages=True))
+        self.assertIn(k, states(self.c))
 
     def test_one_in_flight(self):
         add_kept(self.c, 1)

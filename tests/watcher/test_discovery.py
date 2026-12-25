@@ -201,6 +201,11 @@ class WhyTest(unittest.TestCase):
         self.assertEqual(row["fresh"], 0)  # nine days old: past the 7-day window
         self.assertFalse(out["in_cooldown"])
 
+    def test_a_board_named_with_a_space_is_found_by_the_companys_name(self):
+        c = fresh()
+        feeds.discover_board(c, Board("ashby", "Acme%20AI"), NOW)
+        self.assertEqual([b["slug"] for b in discovered.why(c, "Acme AI", NOW, CFG)["boards"]], ["Acme%20AI"])
+
 
 class NearTitlesTest(unittest.TestCase):
     def test_counts_no_lane_titles_near_a_lane_in_an_allowed_place(self):
@@ -218,14 +223,24 @@ class NearTitlesTest(unittest.TestCase):
 
 
 class SeniorDrainTest(unittest.TestCase):
-    def test_senior_level_drops_are_judged_again_once_staff_ones_are_not(self):
+    def test_senior_and_staff_level_drops_are_judged_again_principal_ones_are_not(self):
         from watcher.models import Posting
         c = fresh()
-        for jid, title in [("s", "Senior Forward Deployed Engineer"), ("t", "Staff Forward Deployed Engineer")]:
+        for jid, title in [("s", "Senior Forward Deployed Engineer"), ("t", "Staff Forward Deployed Engineer"),
+                           ("p", "Principal Forward Deployed Engineer")]:
             p = Posting(ats="ashby", board="acme", job_id=jid, title=title, url="u", location="Remote", workplace="Remote",
                         published=NOW - timedelta(days=1), comp=[], text="x", company="Acme")
             db.upsert_posting(c, p, NOW, False)
             c.execute("INSERT INTO decisions (key, decided_at, keep, reason) VALUES (?,?,0,'level')", (p.key, db.iso(NOW)))
         keys = db.drain_candidates(c, Board("ashby", "acme"), NOW, 7)
-        self.assertEqual(len(keys), 1)
-        self.assertIn("s", next(iter(keys)))
+        self.assertEqual(keys, {"ashby:acme:s", "ashby:acme:t"})
+
+    def test_old_years_drops_are_judged_again_and_new_ones_are_not(self):
+        from watcher.models import Posting
+        c = fresh()
+        for jid, at in [("old", "2026-12-20T00:00:00+00:00"), ("new", "2026-12-27T00:00:00+00:00")]:
+            p = Posting(ats="ashby", board="acme", job_id=jid, title="Forward Deployed Engineer", url="u", location="Remote",
+                        workplace="Remote", published=NOW - timedelta(days=1), comp=[], text="x", company="Acme")
+            db.upsert_posting(c, p, NOW, False)
+            c.execute("INSERT INTO decisions (key, decided_at, keep, reason) VALUES (?,?,0,'years')", (p.key, at))
+        self.assertEqual(db.drain_candidates(c, Board("ashby", "acme"), NOW, 7), {"ashby:acme:old"})

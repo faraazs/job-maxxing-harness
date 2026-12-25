@@ -11,6 +11,9 @@ Start the file with these headings at step 3, then fill each in as you finish it
   - ML research or model training. Building on LLMs isn't that.
 - `skip`: the posting turns out to be outside what the watcher checks: the lanes (for example a people-manager title), the location, or the level. When skip and stretch both fit, write skip.
 
+- Staff title, or 7 to 8 years asked: judge the work, not the title or the number. `apply` when the main work is what the facts show (building with AI, deployments, integrations, customer-facing technical work) and no hard requirement is missing. `stretch` when the facts cover only part of the main work, or the role sets technical direction for several teams. `skip` when it mostly leads or manages other people.
+- Pay is never a stretch, and a posted range that tops out a little low isn't a skip: skip on pay only when the top is more than 10% under the master résumé's salary floor.
+
 A missing tool or platform never makes a job a stretch, even when the main work runs on it (a HubSpot or Salesforce admin role is still the kind of work it is); list it under "Keywords missed". Nor does a nice-to-have. The watcher holds stretch and skip jobs back from submitting, and `check.py` fails a verdict line that doesn't start with one of the three words.
 
 **What counts as one keyword:** each distinct tool, platform, method, domain noun or title word in the posting's responsibilities and requirements, counted once per concept (a product's sub-features count once with the product). "Matched" means the résumé says it, or a plain synonym of it, truthfully.

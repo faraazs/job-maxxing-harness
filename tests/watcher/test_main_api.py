@@ -631,7 +631,7 @@ class StatusCountTest(unittest.TestCase):
         c.commit()
         f = status(c, NOW)["funnel_today"]
         self.assertEqual(f["location_drops"], {"austin": 2, "other_us": 1, "outside_us": 1})
-        self.assertEqual(f["level_drops"], {"senior": 1, "staff+": 1})
+        self.assertEqual(f["level_drops"], {"senior": 1, "staff": 1})
         self.assertEqual(f["near_titles"], {"technical program manager": 2})
         self.assertEqual(f["open_backlog_kept"], 1)
 

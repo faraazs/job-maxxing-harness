@@ -17,7 +17,10 @@ from watcher.text import norm
 
 TRANSPARENT_KEYS = {"remote", "nyc", "la", "san_diego", "sf", "chicago"}  # NY, CA, IL; TX and FL aren't
 # "Senior" in a title never drops a job by itself, in any lane (titles are inflated). The
-# years rule (more than 6 asked) applies to every title alike; staff, principal and director titles stay out.
+# years rule applies to every title alike. "Staff" doesn't drop a job by its title either; principal, director and above
+# stay out. Up to MAX_YEARS asked passes: startups are flexible, and the tailor's verdict holds a job whose work doesn't
+# match.
+MAX_YEARS = 8
 CODING_LANES = {"C", "D"}
 _SA = re.compile(r"solutions? architect", re.I)
 
@@ -83,7 +86,7 @@ def _posting_rules(title, location, workplace, text, cfg, lane):
     if level == "staff+":
         return "level", None
     years = min_years(text)
-    if years is not None and years > 6:
+    if years is not None and years > MAX_YEARS:
         return "years", None
     wp = effective_workplace(text, workplace)
     if wp is None:

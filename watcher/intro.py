@@ -17,6 +17,15 @@ def wants_intro(url, on=True):
     return bool(on) and (host == "wellfound.com" or host.endswith(".wellfound.com"))
 
 
+def held_sql(cfg, table="p"):
+    """An SQL condition that leaves out Wellfound's own forms while intro_messages is off: those jobs wait, with no
+    skip recorded, until the person has read the first answers and turned them on."""
+    if getattr(cfg, "intro_messages", False):
+        return "1"
+    url = f"COALESCE({table}.url, '')"
+    return f"NOT ({url} LIKE '%://wellfound.com/%' OR {url} LIKE '%.wellfound.com/%')"
+
+
 def add_to_profile(profile, text):
     """A copy of the profile with the answer first in its notes. Older notes keep every whole line that still fits."""
     text = " ".join((text or "").split())
