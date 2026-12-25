@@ -34,6 +34,7 @@ The files live in `.claude/skills/`. `.agents/skills/` holds a link to each one 
 - Tailor hard for each posting's keywords, swapping tools only within the master résumé's Adjacent-tools rows marked yes.
 - Every number, tool, client, date and scope traces to `profile/master-resume.md`. Application answers trace to it too.
 - Follow `.claude/skills/writing-rules/SKILL.md` for anything written in the person's voice.
+- Form and recruiter questions the résumé doesn't answer: `profile/answers.yaml`, through `tools/answers.py`, by `tools/cloud/answers-prompt.md`. Look there before asking the person anything a form asks, and save what they answer in the same turn. Legal statements, signatures, ID numbers, references and pay are never saved there.
 - When interviewing the person for the master résumé, ask about one role per question.
 
 ## Working rules

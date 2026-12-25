@@ -57,10 +57,11 @@ flowchart LR
 | **Where tailoring runs** | Your own computer or server, GitHub Actions with your provider's API key, or a claude.ai routine (Claude only) |
 | **Alerts** | Slack, Discord, phone pushes with ntfy, or email through Gmail |
 
-Two extras are optional:
+Three extras are optional:
 
 - **Find more job boards.** A daily run looks for new companies' boards.
 - **Answer recruiter email.** An hourly run writes drafts. If you turn sending on, it can also reply to real hiring companies and put agreed interviews on your calendar. It never answers staffing vendors, and never sends ID documents or pay figures.
+- **Answer form questions once.** When a form pauses on something your résumé doesn't say, tell your agent "check my paused forms". It asks you, saves the answer and reuses it. Signatures, legal statements and ID numbers always come back to you, and nothing is sent without your OK. Your agent needs Tsenta's MCP server for this.
 
 ## Which AI you can use
 

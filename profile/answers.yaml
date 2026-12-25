@@ -1,0 +1,54 @@
+# Answers to form and recruiter questions, written by tools/answers.py. Rules: tools/cloud/answers-prompt.md.
+# An entry with no `answer` is waiting for the user. `covers` and `not_for` say how far an answer goes.
+# Where an entry and master-resume.md differ, the master wins. No ID numbers, contact details or pay in here.
+answers:
+- id: work-travel
+  question: How much of the time are you willing to travel for work?
+  wordings:
+  - Willingness to travel
+  - Are you willing to travel?
+  answer: Yes, up to 25% of the time
+  covers: Work travel up to a quarter of the time
+  not_for: Travel above 25%, or living somewhere for months at a time
+  reuse: always
+  source: master résumé, Targets
+  answered: '2026-01-05'
+- id: relocation
+  question: Are you willing to relocate for this role?
+  answer: Yes, without relocation assistance, to New York or San Francisco
+  covers: Relocation, and hybrid or onsite work, in those cities
+  not_for: Any other city, and questions about living there now
+  reuse: always
+  source: master résumé, Targets
+  answered: '2026-01-05'
+- id: notice-period
+  question: What is your notice period?
+  wordings:
+  - When can you start?
+  answer: Two weeks after an offer
+  covers: Notice period and earliest start date
+  not_for: Agreements that bind the person with an employer
+  reuse: always
+  source: master résumé, Targets
+  answered: '2026-01-05'
+- id: visa-sponsorship
+  question: Will you now or in the future require sponsorship for employment visa status?
+  answer: 'No'
+  covers: Visa sponsorship in the US, now or later
+  not_for: Jobs outside the US
+  reuse: always
+  source: Tsenta profile
+  answered: '2026-01-05'
+- id: weekend-work
+  question: Can you work weekends?
+  answer: Yes, for a planned go-live, up to one weekend a month
+  covers: Occasional weekend go-lives
+  not_for: Regular weekend shifts or on-call
+  reuse: per_job
+  source: user
+  answered: '2026-01-05'
+- id: non-compete
+  question: Do you have a non-compete with a current or past employer that is still in force?
+  added: '2026-01-05'
+  companies:
+  - Acme Robotics

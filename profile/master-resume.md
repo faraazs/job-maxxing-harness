@@ -34,6 +34,7 @@ The "Tsenta bullet" lines match the work history on your Tsenta profile. Rough n
   - Current location: Denver, CO
   - Willing to relocate: yes
   - Needs relocation assistance: no
+  - Work travel: up to 25% of the time
   - Earliest you could start in person: two weeks after an offer
 - **Salary floor, for postings with no range:** $120K
 - **Never apply to (former employers):** Tidewater Labs, Bramble Analytics.
