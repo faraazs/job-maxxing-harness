@@ -10,6 +10,7 @@ What it does, in order:
   2. If still over one page, trims the lowest-value bullet (last non-`keep` bullet of the role with the
      most bullets; ties go to the older role), never a role's last bullet, and re-renders.
      Trimmed bullets are removed from the YAML file too, so the YAML always matches the PDF.
+     Each PDF's file details name the candidate as author and leave out Chrome's Creator label.
   3. Exits 1 unless `pdfinfo` reports exactly one page.
   4. Job mode only: writes profile.json from resumes/base/tsenta-profile.json + the YAML
      (same keys and ids as the base; never adds keys).
@@ -137,7 +138,30 @@ def render_html(doc, pi, font_pt, margin_in, work_auth=None):
     )
 
 
-def print_pdf(html_path, pdf_path):
+CREATOR = re.compile(rb"/Creator \((?:\\.|[^\\()])*\)", re.S)
+
+
+def clean_pdf_info(pdf_path, author):
+    """Drop Chrome's Creator label (its whole user agent, "HeadlessChrome" included) and set the author.
+    The author takes the Creator's place, padded to the same length, so no byte offset in the file moves.
+    Returns False when there was no Creator to drop."""
+    data = pdf_path.read_bytes()
+    m = CREATOR.search(data)
+    if not m:
+        return False
+    room = len(m.group(0))
+    if author.isascii():
+        value = b"(" + re.sub(rb"([\\()])", rb"\\\1", author.encode()) + b")"
+    else:
+        value = b"<FEFF" + author.encode("utf-16-be").hex().upper().encode() + b">"
+    entry = b"/Author " + value
+    if len(entry) > room:  # a very long name: a blank Creator matters more than the author
+        entry = b""
+    pdf_path.write_bytes(data[:m.start()] + entry.ljust(room) + data[m.end():])
+    return True
+
+
+def print_pdf(html_path, pdf_path, author=""):
     with tempfile.TemporaryDirectory() as prof:
         cmd = [find_chrome(), *chrome_flags(), f"--user-data-dir={prof}", f"--print-to-pdf={pdf_path}",
                html_path.resolve().as_uri()]
@@ -147,6 +171,8 @@ def print_pdf(html_path, pdf_path):
             die("Chrome timed out after 90s")
     if not pdf_path.exists():
         die("Chrome did not write the PDF")
+    if author and not clean_pdf_info(pdf_path, author):
+        print("WARNING: no Creator label found in the PDF; check its file details with pdfinfo", file=sys.stderr)
 
 
 def page_count(pdf_path):
@@ -247,7 +273,7 @@ def main():
         html_path.write_text(render_html(doc, pi, font_pt, margin_in, base.get("workAuthorization")))
         if pdf_path.exists():
             pdf_path.unlink()
-        print_pdf(html_path, pdf_path)
+        print_pdf(html_path, pdf_path, author=f"{pi['firstName']} {pi['lastName']}")
         pages = page_count(pdf_path)
         if pages == 1:
             break
