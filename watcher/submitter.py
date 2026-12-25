@@ -21,13 +21,16 @@ PROFILE_KEYS = ("personalInformation", "workExperience", "workPreferences")
 
 
 def _letter_required(conn, key, cfg):
+    """Only a letter field someone saw holds a job here. For a form nobody read, the batch asks for the letter and its
+    check fails without one, so a job tailored before that rule still goes out."""
     from watcher.api import letter_for
+    policy = "any_field" if cfg.cover_letter == "any_or_unknown" else cfg.cover_letter
     row = conn.execute("SELECT questions FROM posting_text WHERE key = ?", (key,)).fetchone()
     try:
         questions = json.loads(row["questions"]) if row and row["questions"] else []
     except ValueError:
         questions = []
-    return letter_for(questions, cfg.cover_letter)
+    return letter_for(questions, policy)
 
 
 def _alnum(s):

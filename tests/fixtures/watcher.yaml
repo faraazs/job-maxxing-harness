@@ -39,7 +39,7 @@ batch_min_gap_s: 300
 batch_expire_s: 2700
 tailor_daily_cap: 200
 backlog_daily_cap: 400
-cover_letter: any_field
+cover_letter: any_or_unknown
 sweep_hour: 2
 tz: America/Chicago
 submit_cap: 200

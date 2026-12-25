@@ -137,7 +137,7 @@ def notes_skeleton(job, loc, rng, now):
         f"- Lane: {job.get('lane')} (from the watcher's title map)",
         f"- Work mode and location line: {loc[0]} → {loc[1]} (posting: {job.get('location')}; {job.get('workplace') or 'not stated'})",
         f"- Salary max: {salary}",
-        f"- Cover letter: {'yes, the application form has a letter field' if job.get('letter') else 'no (no letter field seen on the form)'}",
+        f"- Cover letter: {'yes, the form has a letter field or could not be read' if job.get('letter') else 'no (no letter field seen on the form)'}",
         *(["- Intro message: yes, the form asks what interests you about the company"] if job.get("intro") else []),
         "", "## Keywords matched", "", "## Keywords missed", "", "## Tool swaps", "", "## Numbers used", "",
         "## Trimmed by build.py", "",

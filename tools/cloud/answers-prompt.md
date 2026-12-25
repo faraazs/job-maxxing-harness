@@ -24,6 +24,8 @@ Read `profile/answers.yaml` once, then for each new question take the first of t
 4. **It needs something made** (an exercise, a video, a work sample). List it as a to-do for the user.
 5. **Only the user knows.** Add it with `ask`: the `question` in general words, without the company's name, so one answer fits other forms ("Do you have a non-compete with any employer?"), plus `company` and a short `context`. Then add the form's own wording with `same`. Use one entry for one fact, even when forms word it differently.
 
+Outside work is the user's to answer. For a question about a second job, side work, self-employment or other clients: use a saved answer if there is one. Otherwise leave it blank if it's optional, and hold the form for them if it's required, showing its exact wording. Don't send a yes or no that Tsenta filled in itself. Owning a business is a separate question.
+
 Don't stretch an answer. "Can travel 25%" doesn't answer "can work nights", and "no" to a non-compete doesn't answer a question about confidentiality agreements. When you aren't sure an entry covers a question, it doesn't.
 
 ## 3. Ask
@@ -42,8 +44,9 @@ Run `python3 tools/answers.py check`, then commit `profile/answers.yaml` and lan
 
 ## 5. Fill and send
 Say which paused forms now have every answer, by company and role, with the answers that would go in. Send them only after the user says yes to those forms. Then for each one:
-1. `get-application-review`. Compare every filled field with the saved answers and the master résumé, not only the empty ones: Tsenta writes some answers itself, and they can be wrong or weak.
-2. `submit-application-review` with `edits` for what's missing or wrong. A choice field takes one of its own option values.
-3. If it pauses again on another page, triage the new questions the same way.
+1. Read the letter first: `get-application-status` with `include: ["coverLetterText"]`, because the review may not show it. `coverLetter: on_form` with `useCoverLetter: false` means Tsenta wrote the letter on the form. If it says anything the master résumé doesn't, take it off when the review lists `cover_letter` in `removableFieldIds`, or hold the form.
+2. `get-application-review`. Compare every filled field with the saved answers and the master résumé, not only the empty ones: Tsenta writes some answers itself, and they can be wrong or weak.
+3. `submit-application-review` with `edits` for what's missing or wrong. A choice field takes one of its own option values.
+4. If it pauses again on another page, triage the new questions the same way.
 
 Report what was sent, and what is still waiting and why. Leave pay figures out of messages.
