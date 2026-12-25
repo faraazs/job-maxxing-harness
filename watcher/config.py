@@ -37,6 +37,7 @@ class Config:
     backlog_daily_cap: int = 25
     cover_letter: str = "required_only"
     intro_messages: bool = False  # true: Wellfound jobs get our own "What interests you" answer (watcher/intro.py)
+    applied_by_hand: tuple = ()  # {company, title} of jobs sent outside the watcher, never sent again
     submit_cap: int = 18
     submit_cap_start: int = 5
     submit_ramp_days: int = 3

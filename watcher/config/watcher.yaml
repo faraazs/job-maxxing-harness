@@ -18,6 +18,9 @@ ghost_skip: 50  # postings that look stale or evergreen at or above this score a
 cooldown_days: 90
 company_max: 2  # at most this many jobs per company sent or in flight within cooldown_days
 blocklist: [tidewater labs, tidewaterlabs, bramble analytics]  # never apply: former employers and anyone else
+# Jobs you applied to yourself, which the watcher has no record of: that role at that company is never sent again.
+# Example: [{company: Quillmate, title: Forward Deployed Engineer}]
+applied_by_hand: []
 # The reach list: companies you'd love to work at. Their matching roles are emailed to you at once and never sent
 # automatically, so you can apply by hand with extra care. watch and skip are title patterns.
 reach: []
