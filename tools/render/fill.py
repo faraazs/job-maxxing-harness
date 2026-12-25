@@ -35,9 +35,14 @@ def _with_prefix(doc, merged, k):
     return d
 
 
-def fill(doc, pages):
-    """Return (doc with the chosen candidates appended and no `candidates` keys, texts left out)."""
+def fill(doc, pages, scores=None):
+    """Return (doc with the chosen candidates appended and no `candidates` keys, texts left out).
+
+    scores ({candidate text: score}) merges the best candidates of any role first. Without it the newest role's
+    candidates all go in before an older role gets one."""
     merged = [(ri, c) for ri, r in enumerate(doc["experience"]) for c in (r.get("candidates") or [])]
+    if scores:
+        merged.sort(key=lambda m: -scores.get(build.bullet_text(m[1]), 0))  # stable: ties keep role order
     fits = lambda k: pages(_with_prefix(doc, merged, k)) == 1
     if not merged or not fits(0):
         return _with_prefix(doc, merged, 0), [c for _, c in merged]

@@ -1,0 +1,6 @@
+# Bullet wordings to keep off every new résumé, even though the master still supports them. Use it when a
+# fuller bullet replaces a thin one: old résumés keep feeding the bank, so deleting the bullet from a base
+# résumé isn't enough. Each pattern is a case-insensitive Python regular expression, for example:
+#   patterns:
+#     - '^Helped with various customer projects\b'
+patterns: []

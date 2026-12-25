@@ -1,7 +1,8 @@
 """Rank bank entries for one posting (named select_bullets so it can't shadow the stdlib `select` module).
 
 Score: per matched posting keyword 1.5 (one of the posting's first 10 terms) or 1.0, +2 when the entry's lanes
-include the job's lane, +0.5 x log(1 + uses). Per role: wordings of the same fact (same_fact) keep the higher
+include the job's lane, +0.2 x log(1 + uses) (at 0.5, old wordings outranked new facts).
+Per role: wordings of the same fact (same_fact) keep the higher
 score, and a keep flag on any wording carries to the one kept; keep facts and the top pick are required; at most 6 picks in a role matching the lane (any entry with
 that lane, or any entry naming a posting keyword), 2 in others. Roles come back in résumé order.
 """
@@ -51,7 +52,7 @@ class Pick:
 def score(entry, kw, lane):
     first = set(kw.terms[:10])
     s = sum(1.5 if t in first else 1.0 for t in entry.keywords if t in set(kw.terms))
-    return s + (2.0 if lane in entry.lanes else 0.0) + 0.5 * math.log(1 + entry.uses)
+    return s + (2.0 if lane in entry.lanes else 0.0) + 0.2 * math.log(1 + entry.uses)
 
 
 def select(entries, role_order, kw, lane, caps=(6, 2)):
@@ -77,6 +78,7 @@ def select(entries, role_order, kw, lane, caps=(6, 2)):
         chosen = keep + rest[:max(0, cap - len(keep))]
         chosen.sort(key=lambda e: (-score(e, kw, lane), e.id))
         top = chosen[0].id
+        chosen.sort(key=lambda e: e.id not in keep_ids)  # stable: keep facts lead the role, each group by score
         out.append((role, [Pick(e.id, e.text, score(e, kw, lane), e.id in keep_ids or e.id == top, e.id in keep_ids)
                            for e in chosen]))
     return out

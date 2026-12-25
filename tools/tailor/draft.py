@@ -210,7 +210,8 @@ def draft(folder, bank, vocab, root=REPO, pages=None, build=None, run_check=None
         cand_ids += [p.entry_id for p in rest]
     doc = {"meta": meta, "location_line": job["location_line"], "experience": exp,
            "skills": base["skills"], "education": base["education"]}
-    filled, left_texts = fill_mod.fill(doc, pages or fill_mod.render_pages)
+    scores = {p.text: p.score for _, ps in chosen for p in ps}
+    filled, left_texts = fill_mod.fill(doc, pages or fill_mod.render_pages, scores)
     (folder / "resume.yaml").write_text(yaml.safe_dump(filled, sort_keys=False, allow_unicode=True, width=1000))
     ok, out, trimmed = (build or _run_build)(folder)
     filled = yaml.safe_load((folder / "resume.yaml").read_text())  # build.py may have trimmed
