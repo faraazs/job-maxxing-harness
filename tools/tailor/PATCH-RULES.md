@@ -58,6 +58,12 @@ in `posting.md`. The watcher holds stretch and skip jobs back from submitting, a
   - ML research or model training (building on LLMs isn't that).
 - `skip`: outside the lanes (for example a people-manager title), the location or the level. When skip and
   stretch both fit, write skip.
+- Staff title, or 7 to 8 years asked: judge the work, not the title or the number. `apply` when the
+  main work is what the facts show (building with AI, deployments, integrations, customer-facing technical work) and no
+  hard requirement is missing. `stretch` when the facts cover only part of the main work, or the role sets technical
+  direction for several teams. `skip` when it mostly leads or manages other people.
+- Pay is never a stretch, and a posted range that tops out a little low isn't a skip: skip on pay only when the top is
+  more than 10% under the master résumé's salary floor.
 - A missing tool or platform is never a stretch, even when the main work runs on it: put it in `notes`. Nor is a
   nice-to-have.
 - The brief shows only the facts on this page. Before you call a domain missing, run

@@ -25,7 +25,7 @@ The "Tsenta bullet" lines match the work history on your Tsenta profile. Rough n
   - **B:** Solutions Engineer, Sales Engineer, Solutions Consultant, Solutions Architect (pre-sales).
   - **E:** Analytics Engineer, BI Engineer.
   - **Skip:** Support Engineer, Onboarding Specialist, test automation roles.
-- **Level:** mid and senior. Skip staff, principal and director roles, and postings asking for more than about 7 years.
+- **Level:** mid and senior. Staff titles and postings asking for up to 8 years are judged on the work. Skip principal and director roles, and postings asking for more than 8 years.
 - **Remote / hybrid / relocation:** fully remote first. Hybrid or onsite in Denver, New York or San Francisco.
 - **Location line on the résumé (the tailor sets it per job):**
   - Remote roles: the home line in `watcher/config/places.yaml`.

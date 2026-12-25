@@ -2,16 +2,23 @@ import re
 
 from watcher.text import norm
 
-STAFF = re.compile(r"\b(principal|staff|distinguished|head of|director|vp|vice president|chief)\b", re.I)
+# "Staff" no longer drops a job by its title; the description's years and the tailor's fit verdict
+# decide. Principal, director and the rest stay out. "Member of Technical Staff" names no level at all.
+_MTS = re.compile(r"\b(?:members? of (?:the )?)?technical staff\b", re.I)
+_CHIEF = re.compile(r"\bchief of staff\b", re.I)
+STAFF = re.compile(r"\bstaff\b", re.I)
+ABOVE_STAFF = re.compile(r"\b(principal|distinguished|head of|director|vp|vice president|chief)\b", re.I)
 SENIOR = re.compile(r"\b(senior|sr\.?|lead|iii|iv)\b", re.I)
 JUNIOR = re.compile(r"\b(junior|jr\.?|associate|entry|i)\b", re.I)
 YOE = re.compile(r"(\d{1,2})\s*\+?\s*(?:-|–|—|to)?\s*(?:\d{1,2}\s*)?\+?\s*years?", re.I)
 
 
 def title_level(title):
-    t = norm(title)
-    if STAFF.search(t):
+    t = _MTS.sub(" ", norm(title))
+    if ABOVE_STAFF.search(t) or _CHIEF.search(t):
         return "staff+"
+    if STAFF.search(t):
+        return "staff"
     if SENIOR.search(t):
         return "senior"
     if JUNIOR.search(t) and not re.search(r"\bii\b", t, re.I):

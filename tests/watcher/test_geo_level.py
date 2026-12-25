@@ -36,7 +36,11 @@ class GeoTest(unittest.TestCase):
 
 class LevelTest(unittest.TestCase):
     def test_levels(self):
-        self.assertEqual(title_level("Staff Solutions Engineer"), "staff+")
+        self.assertEqual(title_level("Staff Solutions Engineer"), "staff")
+        self.assertEqual(title_level("Senior Staff Engineer"), "staff")
+        self.assertEqual(title_level("Principal / Staff Engineer"), "staff+")
+        self.assertEqual(title_level("Chief of Staff"), "staff+")
+        self.assertEqual(title_level("Member of Technical Staff, Forward Deployed Engineer"), "mid")
         self.assertEqual(title_level("Head of Solutions"), "staff+")
         self.assertEqual(title_level("Sr. Analytics Engineer"), "senior")
         self.assertEqual(title_level("Senior Implementation Engineer"), "senior")

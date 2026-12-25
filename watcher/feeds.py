@@ -98,13 +98,14 @@ def route(conn, p, cfg, flags, now, stats):
         stats["on_board"] += 1
         stats["boards_added"] += discover_board(conn, b, now)
         return "board"
-    if db.is_known(conn, p.key):
+    again = db.years_drop_to_judge_again(conn, p.key)
+    if db.is_known(conn, p.key) and not again:
         stats["known"] += 1
         return "skip"
     if not precheck(p.title, p.location, p.workplace, cfg, flags):
         stats["filtered"] += 1
         return "skip"
-    if is_duplicate(conn, p):
+    if not again and is_duplicate(conn, p):
         stats["duplicate"] += 1
         return "skip"
     return "judge"
@@ -247,20 +248,29 @@ def search_terms(feed_cfg):
     return list(dict.fromkeys(terms)) or [joined]
 
 
+def feed_passes(feed_cfg):
+    """The filters each title is searched with: none, then (tsenta_startup_types) only companies Tsenta types as
+    startups. Startups and boards like Wellfound come first; in the open search big companies and
+    reposts fill the pages read, so a startup's job could sit past them."""
+    types = feed_cfg.get("tsenta_startup_types") or []
+    return [{}] + ([{"companyTypes": list(types)}] if types else [])
+
+
 def tsenta_tick(conn, now, cfg, flags, client, feed_cfg, sleep=None):
     """One read of Tsenta's feed for the lane titles: route every job, fetch descriptions for the ones worth
     judging (a few per call, so the call's shared character limit doesn't cut them), and judge them."""
     stats = Counter()
     want, seen = [], set()
     gap = float(feed_cfg.get("tsenta_gap_s", 2))
-    for term in search_terms(feed_cfg):
+    for term, extra in [(t, x) for x in feed_passes(feed_cfg) for t in search_terms(feed_cfg)]:
         for page in range(1, int(feed_cfg.get("tsenta_pages", 2)) + 1):
             if sleep and gap > 0 and stats["searches"]:
                 sleep(gap)
             res = _call(client, "get-job-recommendations", {
                 "search": term, "locations": ["country:US"], "datePosted": feed_cfg.get("tsenta_date", "7d"),
-                "limit": 50, "page": page, "autoApplyOnly": True})
+                "limit": 50, "page": page, "autoApplyOnly": True, **extra})
             stats["searches"] += 1
+            stats["startup_searches"] += bool(extra)
             jobs = res.get("jobs") or []
             stats["read"] += len(jobs)
             for j in jobs:
@@ -268,6 +278,7 @@ def tsenta_tick(conn, now, cfg, flags, client, feed_cfg, sleep=None):
                     stats["seen_this_run"] += 1
                     continue
                 seen.add(j.get("id"))
+                stats["startup_new"] += bool(extra)  # jobs only the startup pass showed this run
                 if not j.get("id") or j.get("isSupportedAts") is False:
                     stats["unsupported"] += 1
                     continue

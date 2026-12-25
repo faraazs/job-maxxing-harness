@@ -37,7 +37,16 @@ Our Take
 Acme builds things.
 
 Learn More
-<https://wellfound.com/jobs?job_listing_slug=4817723-implementation-engineer>
+<https://wellfound.com/jobs?from=email&job_listing_slug=4817723-implementation-engineer>
+
+Growth Engineer
+
+Sponsored Co / 11-50 Employees
+
+ | Remote only, Everywhere | 1 years of exp | Full-time
+
+Learn More
+<https://wellfound.com/job_ads/email_clicks/eyJfcmFpbHMi>
 
 Senior Machine Learning Engineer, Ranking
 
@@ -85,6 +94,7 @@ class ParseTest(unittest.TestCase):
     def test_parse_alert(self):
         jobs = wellfound.parse_alert(ALERT)
         self.assertEqual([j["id"] for j in jobs], ["4817723", "4823862", "4824083"])
+        self.assertEqual(jobs[1]["company"], "Quora")  # a sponsored job's lines don't run into the next one
         a = jobs[0]
         self.assertEqual((a["title"], a["company"], a["size"], a["workplace"]),
                          ("Implementation Engineer", "Acme Robotics", "11-50", "Remote"))
@@ -172,6 +182,34 @@ class NextDataTest(unittest.TestCase):
                          ("FDDHub", "$140k – $160k", "United States", "2025-11-30"))
         self.assertIsNone(wellfound.validate_upload({"jobs": jobs})[2])
         self.assertEqual(wellfound_mac.jobs_from_next_data({}), [])
+
+    def test_remote_countries_fill_an_empty_location(self):
+        data = {"apolloState": {"S:1": {"name": "FDDHub", "highlightedJobListings": [
+            {"id": "5137447", "slug": "a", "title": "Agent Engineer", "remote": True, "locationNames": [],
+             "acceptedRemoteLocationNames": ["United States"]}]}}}
+        self.assertEqual(wellfound_mac.jobs_from_next_data(data)[0]["location"], "United States")
+
+    def test_a_role_that_redirects_is_reported_and_not_read(self):
+        class Page:
+            opened = []
+
+            def goto(self, url, **kw):
+                self.opened.append(url)
+                self.url = url.replace("/role/r/no-such-role", "/remote")
+                return type("R", (), {"status": 200})()
+
+            def content(self):
+                return ""
+
+            def evaluate(self, js):
+                return json.dumps({"apolloState": {"S:1": {"name": "FDDHub", "highlightedJobListings": [
+                    {"id": "5137447", "slug": "a", "title": "Agent Engineer"}]}}})
+
+        jobs, stats, error = wellfound_mac.collect(Page(), ["no-such-role"], gap=(0, 0))
+        self.assertEqual((jobs, stats["redirected:no-such-role"], error), ([], 1, None))
+        jobs, stats, _ = wellfound_mac.collect(Page(), ["remote", "ai-engineer/new-york"], gap=(0, 0))
+        self.assertEqual((len(jobs), stats.get("redirected")), (1, None))
+        self.assertEqual(Page.opened[-1], "https://wellfound.com/role/l/ai-engineer/new-york")
 
 
 if __name__ == "__main__":

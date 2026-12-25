@@ -16,7 +16,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from watcher import db, rules
+from watcher import db, intro, rules
 from watcher.fit import WOULD_APPLY
 from watcher.keys import key_slug
 from watcher.text import norm
@@ -91,7 +91,7 @@ def _eligible(conn, now, cfg, write=False):
         "JOIN posting_text t ON t.key = d.key LEFT JOIN tailor_jobs j ON j.key = d.key "
         "LEFT JOIN released r ON r.key = d.key "
         "WHERE d.keep = 1 AND d.alert = 0 AND (p.backlog = 0 OR r.key IS NOT NULL) AND p.closed_at IS NULL "
-        f"AND j.key IS NULL AND {db.fresh_sql()} "
+        f"AND j.key IS NULL AND {db.fresh_sql()} AND {intro.held_sql(cfg)} "
         f"ORDER BY p.backlog, {HOUR} DESC, d.rank DESC, COALESCE(p.published, p.first_seen) DESC, d.decided_at",
         db.fresh_cfg(now, cfg)).fetchall()
     rows = _recheck(conn, rows, cfg, write)
