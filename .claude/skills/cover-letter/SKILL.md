@@ -11,7 +11,7 @@ A plain-text letter in the candidate's voice that adds what the résumé can't: 
 
 ## Steps
 
-1. Read `.claude/skills/writing-rules/SKILL.md` and follow it.
+1. Read `.claude/skills/writing-rules/SKILL.md` and follow it. If `profile/voice-sample.md` exists, read it too and write in that voice (style only, never facts).
 2. Use the résumé's application folder (named per `.claude/skills/resume-tailor/reference/posting-md.md`). If it has no `posting.md` and `resume.yaml`, run the resume-tailor skill first, so the letter and résumé agree.
 3. Read `posting.md`, `resume.yaml`, the facts rules above, and the master résumé's "Stories for cover letters". Choose the role first, then the story:
    - The role is the one whose work is closest to what this posting mostly is (in the example master: for an onboarding or integration posting, Fernhill Software or Tidewater Labs; for reporting or analytics, Bramble Analytics). A filled story never decides the role.

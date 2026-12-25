@@ -29,6 +29,7 @@ sys.path.insert(0, str(PROJECT))
 from watcher import places  # noqa: E402
 
 BASE_PROFILE = PROJECT / "resumes" / "base" / "tsenta-profile.json"
+ROLE_BULLETS = PROJECT / "profile" / "role-bullets.yaml"
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 LINUX_CHROMES = ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable"]
 
@@ -183,12 +184,27 @@ def page_count(pdf_path):
     return int(m.group(1)) if m else -1
 
 
-def trim_one(doc):
-    """Remove the lowest-value bullet. Returns its text, or None if nothing can go."""
+def role_bullets(path=None):
+    """{company: (min, max)} from profile/role-bullets.yaml, in file order; max is None when not set. {} without the file."""
+    path = Path(path or ROLE_BULLETS)
+    if not path.exists():
+        return {}
+    rows = (yaml.safe_load(path.read_text()) or {}).get("roles") or []
+    return {r["company"]: (int(r.get("min") or 0), int(r["max"]) if r.get("max") else None) for r in rows}
+
+
+def trim_one(doc, limits=None):
+    """Remove the lowest-value bullet. Returns its text, or None if nothing can go.
+    A role at its min (role_bullets) gives one up only when no other role can."""
+    limits = role_bullets() if limits is None else limits
+    return _trim(doc, limits) or (_trim(doc, {}) if limits else None)
+
+
+def _trim(doc, limits):
     best = None
     for i, r in enumerate(doc["experience"]):
         removable = [j for j, b in enumerate(r["bullets"]) if not (isinstance(b, dict) and b.get("keep"))]
-        if len(r["bullets"]) <= 1 or not removable:
+        if len(r["bullets"]) <= max(1, limits.get(r["company"], (0, None))[0]) or not removable:
             continue
         key = (len(r["bullets"]), i)  # most bullets first, then the older role
         if best is None or key > best[0]:
