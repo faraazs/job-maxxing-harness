@@ -9,6 +9,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+from watcher import intro
 from watcher.tsenta import TsentaError
 
 
@@ -69,6 +70,8 @@ def submit_application(client, folder, url, dry_run=False, put=http_put):
     folder = Path(folder)
     pdf = (folder / "resume.pdf").read_bytes()
     profile = json.loads((folder / "profile.json").read_text())
+    if intro.wants_intro(url) and (folder / intro.FILE).is_file():
+        profile = intro.add_to_profile(profile, (folder / intro.FILE).read_text())
     cover = folder / "cover-letter.txt"
     try:
         upload_id = _upload(client, pdf, put)
