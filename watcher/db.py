@@ -204,6 +204,9 @@ def save_decision(conn, p, d, now):
 LOOSER_RULES_AT = "2026-12-26"  # years drops decided before this used the old limit of 6 (rules.MAX_YEARS)
 
 
+NEW_TITLES_AT = "2026-12-30"  # no_lane drops decided before this didn't know the agent, harness and FDE titles added then
+
+
 def years_drop_to_judge_again(conn, key):
     """Whether a feed posting was dropped under the old years limit. Judging it again gives it a new decided_at, so
     this is true once."""
@@ -215,17 +218,21 @@ def drain_candidates(conn, board, now, days, no_pay=False, small_days=None):
     """Keys of this board's open postings to judge again, once each: backlog postings that were kept, and with no_pay
     (a salary floor is set) postings dropped for posting no pay, which the floor may keep now. Only postings within
     `days` of posting: older ones can't be applied to, so judging (and fetching) them is wasted."""
+    from watcher.lanes import lane_of
     from watcher.level import title_level
     # staff titles and 7 or 8 years asked used to be dropped; judge those again, once
     old_years = f"(d.keep = 0 AND d.reason = 'years' AND d.decided_at < '{LOOSER_RULES_AT}')"
+    # titles lanes.yaml has learned since they were dropped: judged again, once
+    old_titles = f"(d.keep = 0 AND d.reason = 'no_lane' AND d.decided_at < '{NEW_TITLES_AT}')"
     extra = " OR (d.keep = 0 AND d.reason = 'no_salary')" if no_pay else ""
     # postings dropped for level under an older rule are judged again
     rows = conn.execute(
         "SELECT p.key, p.title, d.reason FROM postings p JOIN decisions d ON d.key = p.key LEFT JOIN released r ON r.key = p.key "
         "WHERE p.ats = ? AND p.board = ? AND p.closed_at IS NULL AND r.key IS NULL "
-        f"AND ((p.backlog = 1 AND d.keep = 1 AND d.alert = 0) OR (d.keep = 0 AND d.reason = 'level') OR {old_years}{extra}) AND {fresh_sql()}",
+        f"AND ((p.backlog = 1 AND d.keep = 1 AND d.alert = 0) OR (d.keep = 0 AND d.reason = 'level') OR {old_years} OR {old_titles}{extra}) AND {fresh_sql()}",
         (board.ats, board.slug, *fresh_args(now, days, small_days))).fetchall()
-    return {r[0] for r in rows if r[2] != "level" or title_level(r[1] or "") != "staff+"}
+    return {r[0] for r in rows if not (r[2] == "level" and title_level(r[1] or "") == "staff+")
+            and not (r[2] == "no_lane" and lane_of(r[1] or "") is None)}
 
 
 def release(conn, key, d, now):
