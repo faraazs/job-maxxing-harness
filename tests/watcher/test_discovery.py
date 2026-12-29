@@ -244,3 +244,15 @@ class SeniorDrainTest(unittest.TestCase):
             db.upsert_posting(c, p, NOW, False)
             c.execute("INSERT INTO decisions (key, decided_at, keep, reason) VALUES (?,?,0,'years')", (p.key, at))
         self.assertEqual(db.drain_candidates(c, Board("ashby", "acme"), NOW, 7), {"ashby:acme:old"})
+
+    def test_titles_the_lanes_learned_are_judged_again_and_other_no_lane_drops_are_not(self):
+        from watcher.models import Posting
+        c = fresh()
+        for jid, title, at in [("h", "Harness Engineer", "2026-12-28T00:00:00+00:00"),
+                               ("n", "Harness Engineer", "2026-12-31T00:00:00+00:00"),
+                               ("x", "Office Manager", "2026-12-28T00:00:00+00:00")]:
+            p = Posting(ats="ashby", board="acme", job_id=jid, title=title, url="u", location="Remote", workplace="Remote",
+                        published=NOW - timedelta(days=1), comp=[], text="x", company="Acme")
+            db.upsert_posting(c, p, NOW, False)
+            c.execute("INSERT INTO decisions (key, decided_at, keep, reason) VALUES (?,?,0,'no_lane')", (p.key, at))
+        self.assertEqual(db.drain_candidates(c, Board("ashby", "acme"), NOW, 7), {"ashby:acme:h"})

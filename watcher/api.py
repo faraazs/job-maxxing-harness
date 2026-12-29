@@ -286,7 +286,7 @@ def status(conn, now, env=None):
 # Titles with no lane that sit near one, so the lane patterns can be checked against what the boards post.
 NEAR_TITLE = re.compile(r"solution|implement|onboard|integrat|customer|deploy|analytic|\bdata\b|\bai\b|\bml\b|llm|automation|"
                         r"product manager|program manager|consult|revops|revenue|\bgtm\b|technical account|partner|"
-                        r"enablement|operations", re.I)
+                        r"enablement|operations|harness|\bagent|\bfdes?\b", re.I)
 
 
 def funnel(conn, since, locations=None, now=None):

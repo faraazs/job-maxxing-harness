@@ -39,6 +39,24 @@ class LanesTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(lane_of(title), lane)
 
+    def test_agent_harness_and_fde_titles(self):
+        d = ["Harness Engineer", "Senior Harness Engineer", "Member of Technical Staff, Harness", "Agent Harness Engineer",
+             "Agent Engineer", "Agents Engineer", "Agentic Systems Engineer", "Senior Agentic Software Engineer", "Agent Developer",
+             "Software Engineer, Agents", "Senior Software Engineer - Agents", "Software Engineer (Agents)",
+             "Senior Software Engineer, Agentic Apps", "Software Engineer, Agent Platform", "Product Engineer, Agents",
+             "Member of Technical Staff, Agents", "Context Engineer", "Software Engineer, Forward Deployed",
+             "Forward Deployed Full-Stack Software Engineer", "Forward Deployed Developer", "FDE", "FDE, Enterprise"]
+        none = ["Harness Technician", "Wire Harness Engineer", "Test Harness Engineer", "Harness Design Engineer", "Harness Assembler",
+                "Technical Recruiter, Forward Deployed Engineering", "Real Estate Agent", "Customer Service Agent",
+                "Agent Success Manager", "Insurance Agent", "Support Engineer, Agents", "Software Engineer, Payments"]
+        for title, lane in [(t, "D") for t in d] + [(t, None) for t in none]:
+            with self.subTest(title=title):
+                self.assertEqual(lane_of(title), lane)
+
+    def test_a_bare_harness_title_is_settled_by_the_text(self):
+        self.assertEqual(lane_of("Harness Engineer", "Own our agent harness: context engineering, evals and coding agents."), "D")
+        self.assertIsNone(lane_of("Harness Engineer", "Route electrical looms in CATIA and release drawings for the vehicle."))
+
     def test_solutions_architect_ai_text(self):
         self.assertEqual(lane_of("Solutions Architect", AI_TEXT), "D")
         self.assertEqual(lane_of("Solutions Architect", "You will run discovery calls and demos for our CRM."), "B")
