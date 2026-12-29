@@ -20,7 +20,7 @@ Call Tsenta's `list-applications` with filter `needs`, limit 100, for every page
 Read `profile/answers.yaml` once, then for each new question take the first of these that fits:
 1. **An entry covers it.** Its `covers` includes everything the question asks, and its `not_for` rules nothing out. Add the wording with `same <id>`, so it matches by itself from now on. When a question asks two things and the entry settles one, it isn't covered.
 2. **The master résumé answers it** (a school, a job title, a tool they have or haven't used). Answer from `profile/master-resume.md`. If other forms will ask it, save it: `ask`, then `answer` with `source` set to the section it came from. A tool, certification or number of years the master doesn't show is a "no" to put to the user, never a "yes".
-3. **It wants a written answer** about this company or a scenario ("Why us?", "Write the email you'd send"). Draft it from the master résumé by `.claude/skills/writing-rules/SKILL.md`, and show the draft with the form. Don't save it.
+3. **It wants a written answer** about this company or a scenario ("Why us?", "Write the email you'd send"). Follow `.claude/skills/writing-rules/form-answers.md`: ask the user for a rough reply first, then edit it lightly and show it with the form. Never send one they haven't seen. Don't save it.
 4. **It needs something made** (an exercise, a video, a work sample). List it as a to-do for the user.
 5. **Only the user knows.** Add it with `ask`: the `question` in general words, without the company's name, so one answer fits other forms ("Do you have a non-compete with any employer?"), plus `company` and a short `context`. Then add the form's own wording with `same`. Use one entry for one fact, even when forms word it differently.
 

@@ -3,7 +3,7 @@
 items (fact audit, read-aloud, cold reader) stay with the writer.
 
 Usage:
-  python3 .claude/skills/writing-rules/lint.py <file.txt> [--kind cover|intro|resume|prose] [--min N] [--max N]
+  python3 .claude/skills/writing-rules/lint.py <file.txt> [--kind cover|intro|answers|resume|prose] [--min N] [--max N]
 
 Exit 1 if any FAIL. WARN lines need a human look but don't fail.
 Patterns are paraphrased from research/writing/anti-ai-prose-rules.md and research/writing/storyscope-findings.md
@@ -176,7 +176,72 @@ def lint_intro(body, fails, warns):
         fails.append(f"sentence about the employer with none of the candidate's facts: {s[:80]!r}")
 
 
-def lint(text, kind="prose", wmin=None, wmax=None):
+MASTER = Path(__file__).resolve().parents[3] / "profile" / "master-resume.md"
+ECHO_RUN = 6  # this many words in a row, word for word, is a résumé line pasted in and not something they said
+SERIES = re.compile(r"[\w'’-]+, (?!so\b|but\b|and\b|or\b|which\b|because\b|then\b|with\b|plus\b)"
+                    r"[\w.'’-]+(?: [\w.'’-]+){0,2}(?:, [\w.'’-]+(?: [\w.'’-]+){0,2})*,? (?:and|or) [\w'’-]+")
+
+
+def answers(text):
+    """[(question, answer)] from a file with each question as a '## ' heading."""
+    parts = re.split(r"^## +(.+)$", text, flags=re.M)
+    return [(q.strip(), a.strip()) for q, a in zip(parts[1::2], parts[2::2]) if a.strip()]
+
+
+def echoes(text, master):
+    """Runs of ECHO_RUN or more words that also stand in the master résumé, longest form only."""
+    def words(s):
+        return re.findall(r"[a-z0-9'%$-]+", s.lower().replace("’", "'"))
+    m, t = words(master), words(text)
+    grams = {tuple(m[i:i + ECHO_RUN]) for i in range(len(m) - ECHO_RUN + 1)}
+    out, i = [], 0
+    while i <= len(t) - ECHO_RUN:
+        j = i
+        while j <= len(t) - ECHO_RUN and tuple(t[j:j + ECHO_RUN]) in grams:
+            j += 1
+        if j > i:
+            out.append(" ".join(t[i:j + ECHO_RUN - 1]))
+            i = j + ECHO_RUN - 1
+        else:
+            i += 1
+    return out
+
+
+def lint_answers(text, fails, warns, master=None, said=""):
+    """The open questions of one form, read as a set: résumé lines pasted in, lists, and answers of one size.
+    `said` is the candidate's raw reply: words of theirs that the master résumé also holds are fine."""
+    qa = answers(text)
+    if not qa:
+        fails.append("no answers found; put each question on a '## ' line with the answer below it")
+        return
+    if master is None:
+        master = MASTER.read_text() if MASTER.exists() else ""
+    if not master:
+        warns.append("no profile/master-resume.md, so résumé echoes weren't checked")
+    lens = []
+    for q, a in qa:
+        n = len(a.split())
+        lens.append(n)
+        own = {tuple(r.split()) for r in echoes(a, said)}
+        runs = [r for r in echoes(a, master) if not any(set(r.split()) <= set(o) for o in own)]
+        if len(runs) > 1:
+            fails.append(f"{q[:40]!r}: {len(runs)} runs copied from the master résumé {runs[:3]}; say it the way "
+                         "the candidate would")
+        elif runs:
+            warns.append(f"{q[:40]!r}: copied from the master résumé: {runs[0]!r}")
+        lists = SERIES.findall(re.sub(r"\s+", " ", a))
+        if len(lists) > 1:
+            warns.append(f"{q[:40]!r}: {len(lists)} lists {lists[:3]}; name the one thing that matters")
+        if n >= 25 and not re.search(r"\w(?:'|’)(?:s|t|d|m|re|ve|ll)\b", a, re.I):
+            warns.append(f"{q[:40]!r}: no contractions; say it the way they'd talk")
+        if n > 120:
+            warns.append(f"{q[:40]!r}: {n} words; most answers need under 120")
+    long_enough = [n for n in lens if n > 15]
+    if len(long_enough) >= 4 and statistics.pstdev(long_enough) < 0.3 * statistics.mean(long_enough):
+        warns.append(f"answers are all about the same length {lens}; let the short ones be short")
+
+
+def lint(text, kind="prose", wmin=None, wmax=None, said=""):
     fails, warns = [], []
     low = text.lower()
     for pat in FLAG_ON_SIGHT:
@@ -197,7 +262,7 @@ def lint(text, kind="prose", wmin=None, wmax=None):
     elif len(lesson) > 1:
         fails.append(f"{len(lesson)} stated lessons or wrap-ups {[x[0] for x in lesson]}; keep at most one "
                      "(end on facts, not on what they meant)")
-    if kind in ("cover", "intro", "prose"):
+    if kind in ("cover", "intro", "answers", "prose"):
         lens = [len(s.split()) for s in sentences(text)]
         if len(lens) >= 5:
             med, long_ = statistics.median(lens), sum(1 for x in lens if x > 25)
@@ -266,18 +331,21 @@ def lint(text, kind="prose", wmin=None, wmax=None):
                          "open on their need and the matching fact in one sentence")
     if kind == "intro":
         lint_intro(text.strip(), fails, warns)
+    if kind == "answers":
+        lint_answers(text, fails, warns, said=said)
     return fails, warns
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
-    ap.add_argument("--kind", default="prose", choices=["cover", "intro", "resume", "prose"])
+    ap.add_argument("--kind", default="prose", choices=["cover", "intro", "answers", "resume", "prose"])
     ap.add_argument("--min", type=int)
     ap.add_argument("--max", type=int)
+    ap.add_argument("--said", help="answers only: the candidate's raw reply, so their own words don't count as copied")
     a = ap.parse_args()
     text = Path(a.file).read_text()
-    fails, warns = lint(text, a.kind, a.min, a.max)
+    fails, warns = lint(text, a.kind, a.min, a.max, Path(a.said).read_text() if a.said else "")
     for f in fails:
         print("FAIL", f)
     for w in warns:

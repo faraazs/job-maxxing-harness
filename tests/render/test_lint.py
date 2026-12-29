@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude" / "skills" / "writing-rules"))
-from lint import first_sentence, lint  # noqa: E402
+from lint import first_sentence, lint, lint_answers  # noqa: E402
 
 STORY = ("At Tidewater Labs, reporting ran on one-off queries. I worked with the CTO to refactor the data schema and move "
          "those queries into shared views and functions in Postgres (all under version control). Then I retired about "
@@ -157,6 +157,48 @@ class IntroTest(unittest.TestCase):
     def test_no_pay_contact_details_or_ad_talk(self):
         for extra in ("I'm looking for $150K.", "Write to me at sam@example.com.", "The posting fits me."):
             self.assertTrue(self.fails(f"{INTRO} {extra}"), extra)
+
+
+MASTER = ("Built an import tool that checks customer payroll files for errors, with reports that list the bad rows. "
+          "Changes ship through a weekly release after the team tests them on a copy of the data.")
+OWN = "## What broke?\n\nPayroll exports. People kept getting paid a day late, and it was the time zone on one job.\n"
+
+
+class AnswersTest(unittest.TestCase):
+    def run_answers(self, text, said=""):
+        fails, warns = [], []
+        lint_answers(text, fails, warns, master=MASTER, said=said)
+        return fails, warns
+
+    def test_the_candidates_own_words_pass(self):
+        self.assertEqual(self.run_answers(OWN), ([], []))
+
+    def test_two_runs_copied_from_the_master_fail_and_one_warns(self):
+        one = "## Q\n\nI built an import tool that checks customer payroll files.\n"
+        two = one + "\nChanges ship through a weekly release after testing.\n"
+        self.assertEqual(len(self.run_answers(one)[0]), 0)
+        self.assertTrue(any("copied" in w for w in self.run_answers(one)[1]))
+        self.assertTrue(any("copied" in f for f in self.run_answers(two)[0]))
+
+    def test_words_from_their_reply_are_not_copying(self):
+        text = "## Q\n\nChanges ship through a weekly release after testing.\n"
+        self.assertTrue(self.run_answers(text)[1])
+        self.assertEqual(self.run_answers(text, said="changes ship through a weekly release after")[1], [])
+
+    def test_stacked_lists_long_answers_and_equal_lengths_warn(self):
+        lists = "## Q\n\nIt has a cart, a catalog and a dashboard. It takes cash, checks and cards.\n"
+        self.assertTrue(any("lists" in w for w in self.run_answers(lists)[1]))
+        self.assertTrue(any("under 120" in w for w in self.run_answers("## Q\n\n" + "word " * 130)[1]))
+        same = "".join(f"## Q{i}\n\n" + "word " * 40 + "\n\n" for i in range(4))
+        self.assertTrue(any("same length" in w for w in self.run_answers(same)[1]))
+
+    def test_a_stiff_answer_without_contractions_warns(self):
+        stiff = "## Q\n\n" + "I did not trust it so I kept on testing it until it was working. " * 2
+        self.assertTrue(any("contractions" in w for w in self.run_answers(stiff)[1]))
+        self.assertFalse(any("contractions" in w for w in self.run_answers(stiff.replace("did not", "didn't"))[1]))
+
+    def test_a_file_without_headings_fails(self):
+        self.assertTrue(self.run_answers("Just a paragraph.")[0])
 
 
 if __name__ == "__main__":

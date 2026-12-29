@@ -13,6 +13,8 @@ Most AI-sounding prose is generic content, not bad words. A specific fact gets r
 
 Never invent a number, name, scope or outcome to make a line concrete. Facts come only from `profile/master-resume.md`; never read `profile/bullet-examples.md` (a writing guide full of placeholders, not facts). Accuracy beats rhythm: don't round, soften or drop a real metric so a line reads better.
 
+**Open questions on an application form:** follow [form-answers.md](form-answers.md) first. It starts from the candidate's own words, not from a draft.
+
 ## Checklist (run on every draft)
 
 | # | Look for | Fix |
@@ -69,7 +71,7 @@ If `profile/voice-sample.md` exists, read it before drafting a letter or an answ
 
 ## Final pass
 
-1. Run the mechanical pass on plain-text files: `python3 .claude/skills/writing-rules/lint.py <file.txt> --kind cover|prose [--min N --max N]`. For résumés, `tools/render/check.py` runs it on the rendered text; never lint a YAML file. Fix every FAIL. Read every WARN and fix it unless the flagged phrase carries a fact.
+1. Run the mechanical pass on plain-text files: `python3 .claude/skills/writing-rules/lint.py <file.txt> --kind cover|answers|prose [--min N --max N]`. For résumés, `tools/render/check.py` runs it on the rendered text; never lint a YAML file. Fix every FAIL. Read every WARN and fix it unless the flagged phrase carries a fact.
 2. **Fact audit:** every number, tool, client, date and scope traces to `profile/master-resume.md`. Anything that doesn't is cut or flagged.
 3. **Read-aloud test:** would the candidate say this sentence across a table to a hiring manager? If not, rewrite it in their words.
 4. **Cold-reader test:** a stranger reading only this text can say in one sentence what the person did and why they fit this job.
