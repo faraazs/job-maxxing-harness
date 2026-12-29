@@ -104,7 +104,7 @@ class DraftUnitTest(unittest.TestCase):
         self.assertEqual(set(d), {"lane", "coverage", "matched", "missed", "picks", "candidate_skills", "letter",
                                   "location_line", "work_mode", "base_source"})
         self.assertEqual(r.status, "drafted")
-        self.assertTrue(all(set(p) == {"entry_id", "role", "text", "required", "keep", "filled"} for p in d["picks"]))
+        self.assertTrue(all(set(p) == {"entry_id", "role", "text", "required", "keep", "score", "filled"} for p in d["picks"]))
         self.assertTrue(any(p["filled"] for p in d["picks"]))
 
     def test_resume_has_every_master_role(self):

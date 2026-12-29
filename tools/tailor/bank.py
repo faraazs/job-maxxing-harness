@@ -1,7 +1,7 @@
 """Bullet bank for the draft engine: every bullet already approved in a résumé, traced to the master.
 
-Sources: resumes/base/*.yaml and the dated applications/<date>-*/resume.yaml (folders starting with "_" are
-skipped). Each bullet is checked against profile/master-resume.md the way check.py checks a résumé: its role
+Sources: profile/extra-bullets.yaml (reviewed bullets, each with its lanes), resumes/base/*.yaml and the dated
+applications/<date>-*/resume.yaml (folders starting with "_" are skipped). Each bullet is checked against profile/master-resume.md the way check.py checks a résumé: its role
 (company, title, dates) must be a master role, and every number must appear in the master's fact lines. A
 bullet that no longer traces is dropped and counted, never used. The bank is invalid (`problems`) only when a
 master role has no entry left.
@@ -115,6 +115,9 @@ def _blob_sha(path):
 
 
 def _sources(root, exclude=()):
+    extra = root / "profile" / "extra-bullets.yaml"  # reviewed bullets for master facts no résumé has used yet
+    if extra.exists():
+        yield "base:extra", extra
     for p in sorted((root / "resumes" / "base").glob("*.yaml")):
         yield f"base:{p.stem}", p
     for p in sorted((root / "applications").glob("[0-9]*/resume.yaml")):

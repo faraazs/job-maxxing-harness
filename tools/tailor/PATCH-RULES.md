@@ -14,6 +14,8 @@ skills:                # optional: the candidate skill lines, reordered or trimm
     items: [SQL, PostgreSQL, Power BI]
 notes:                 # optional: things the user should check before this is sent
   - The posting asks for HubSpot; no fact names it.
+asks:                  # optional: what the posting asks applicants for that only the user can do (kinds under Asks)
+  - extra_form
 verdict: >-           # required: one line, in this block form
   stretch: the posting requires EHR integration experience, and no fact names it.
 ```
@@ -42,6 +44,16 @@ Education. Don't add a `summary` field; code rejects it. The posting's nouns go 
   crucial, key, critical, vital, robust, enhance, insights, significant, valuable, potential, practical,
   end-to-end, data-driven, cross-functional.
 - No "not just X but Y", no trailing "-ing" clause carrying an abstraction, no em dashes, no placeholders.
+
+## Asks
+The brief may list form questions and lines where the posting asks applicants for something. Judge each line: many
+are ordinary ("apply below"), and an optional invitation counts as an ask.
+- What the master résumé or a saved answer settles (relocation, start date, a GitHub link) goes in the letter or the
+  intro message when the job has one. Then it isn't an ask.
+- What only the user can do goes in `asks`, by kind. The watcher emails the user once the application is sent and
+  keeps the step open until it's done. Kinds: `email_person` (write to a founder or another named person),
+  `extra_form`, `work_sample`, `video`, `availability` (weekly hours, or a date no fact settles), `other`.
+- Never write to anyone, open a link or fill in a form yourself. Never make up an answer.
 
 ## Verdict
 One line: `apply`, `stretch` or `skip`, a colon, then the reason. Write it in the block form above

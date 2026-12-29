@@ -26,6 +26,7 @@ Steps:
    - Fill the page once: ranked `candidates`, then `python3 tools/render/fill.py <folder>`.
    - Write `cover-letter.txt` by the cover-letter skill only when `job.json` has `"letter": true`. Run the skill's `lint.py` step on it and fix what it prints, WARN lines included.
    - Write `intro-message.txt` by `.claude/skills/intro-message/SKILL.md` only when `job.json` has `"intro": true`, and run its `lint.py` step.
+   - When the posting asks applicants for something only the user can do (PATCH-RULES.md, "Asks", has the kinds), write those kinds to `asks.txt`, one a line. If the file is already there, keep its lines.
    - You don't need to run `check.py`; step 4 does.
 4. Run `python3 tools/tailor/run_batch.py finish <id> --restore-tree .`. It checks every folder, posts the finished ones, and prints the rest:
    - `FIX <folder>` with the failing lines: change only what they name (in `patch.yaml` for a PATCH folder), then run step 4 again.

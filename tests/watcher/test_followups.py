@@ -66,6 +66,97 @@ class ValidateTest(unittest.TestCase):
         self.assertNotIn("sam@", err)
 
 
+class RequestsTest(unittest.TestCase):
+    """Steps only the user can do stay open, with reminders, until they're done."""
+    URL = "https://watcher.example"
+
+    def setUp(self):
+        _, self.c = fresh_db()
+        self.pushes = Pushes()
+
+    def record(self, items, hours=0):
+        return fu.record(self.c, NOW + timedelta(hours=hours), items, self.pushes, self.URL)
+
+    def tick(self, hours):
+        return fu.remind_tick(self.c, NOW + timedelta(hours=hours), self.pushes, self.URL)
+
+    def due(self, hours):
+        return f"{(NOW + timedelta(hours=hours)).astimezone(fu.TZ):%Y-%m-%dT%H:%M}"
+
+    def token(self):
+        return self.pushes[-1][1].rsplit("/done/", 1)[1]
+
+    def test_a_72_hour_request_is_reminded_at_48_24_and_6_hours_then_expires(self):
+        self.record([dict(item("t1aaaa", "assessment"), due=self.due(72))])
+        self.assertIn("due ", self.pushes[0][1])
+        self.assertIn(self.URL + "/done/", self.pushes[0][1])
+        sent = [h for h in range(1, 80) if self.tick(h)]
+        self.assertEqual(sent, [24, 48, 66])
+        self.assertEqual(self.pushes[-1][0::2], ("Still open: Acme", "high"))
+        self.assertEqual(fu.status(self.c, NOW + timedelta(hours=80))["requests_expired_7d"], 1)
+
+    def test_a_short_deadline_does_not_remind_at_once(self):
+        self.record([dict(item("t1aaaa", "task"), due=self.due(20))])
+        self.assertEqual([h for h in range(1, 30) if self.tick(h)], [14])
+
+    def test_an_undated_request_is_reminded_twice(self):
+        self.record([item("t1aaaa", "scheduling_link")])
+        self.assertEqual([h for h in range(1, 400) if self.tick(h)], [48, 120])
+        self.assertEqual(fu.status(self.c, NOW)["requests_open"], 1)
+
+    def test_the_link_stops_the_reminders_and_an_unknown_one_does_nothing(self):
+        self.record([item("t1aaaa", "task")])
+        self.assertFalse(fu.mark_done(self.c, NOW, "x" * 32))
+        self.assertTrue(fu.mark_done(self.c, NOW, self.token()))
+        self.assertEqual([self.tick(h) for h in (48, 120)], [0, 0])
+
+    def test_a_reminder_from_the_employer_replaces_the_row_and_keeps_its_deadline(self):
+        self.record([dict(item("t1aaaa", "assessment"), due=self.due(72))])
+        self.record([item("t1aaaa", "assessment", message="t1aaaam2")], hours=30)
+        rows = fu.handled(self.c, NOW)["open"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(db.parse(rows[0]["due"]), NOW + timedelta(hours=72))
+
+    def test_mail_that_shows_it_is_finished_closes_it(self):
+        self.record([item("t1aaaa", "assessment")])
+        self.record([dict(item("t2aaaa", "skip", None), closes="t1aaaa")], hours=1)
+        self.assertEqual(fu.handled(self.c, NOW)["open"], [])
+
+    def test_a_failed_reminder_is_tried_again(self):
+        self.record([item("t1aaaa", "task")])
+        self.pushes.ok = False
+        self.assertEqual(self.tick(48), 0)
+        self.pushes.ok = True
+        self.assertEqual(self.tick(49), 1)
+
+    def test_rows_from_before_tracking_get_no_reminders(self):
+        self.c.execute(fu.SCHEMA)
+        self.c.execute("INSERT INTO followups VALUES ('t1aaaa', 'm1aaaa', 'task', 'Acme', ?, ?)", (db.iso(NOW), db.iso(NOW)))
+        self.assertEqual([self.tick(h) for h in (48, 120)], [0, 0])
+
+    def test_posting_steps_are_emailed_once_by_the_scheduler_only(self):
+        args = (self.c, NOW, "ashby|acme|1", "Acme", "AI Engineer", "https://jobs.example/1")
+        self.assertFalse(fu.add_steps(*args, ["nonsense"]))
+        self.assertTrue(fu.add_steps(*args, ["email_person", "extra_form"]))
+        self.assertFalse(fu.add_steps(*args, ["email_person"]))
+        self.record([])
+        self.assertEqual(self.pushes, [])
+        self.assertEqual(self.tick(1), 1)
+        title, body, _ = self.pushes[0]
+        self.assertEqual(title, "Extra step: Acme")
+        self.assertIn("in your own words", body)
+        self.assertIn("https://jobs.example/1", body)
+        self.assertEqual(self.tick(2), 0)
+
+    def test_validate_checks_due_and_closes_and_refuses_the_watchers_own_kind(self):
+        good, _ = fu.validate({"items": [dict(item("t1aaaa", "task"), due="2026-12-22T17:00")]})
+        self.assertEqual(good[0]["due"], "2026-12-22T17:00")
+        for bad in (dict(item("t1aaaa", "skip"), due="2026-12-22T17:00"), dict(item("t1aaaa", "task"), due="Friday"),
+                    dict(item("t1aaaa", "task"), due="2026-13-22T17:00"), dict(item("t1aaaa", "skip"), closes="a b"),
+                    item("t1aaaa", "posting_step")):
+            self.assertIsNone(fu.validate({"items": [bad]})[0])
+
+
 class RecordTest(unittest.TestCase):
     def setUp(self):
         _, self.c = fresh_db()
@@ -105,10 +196,10 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(len(pushes), 7)
 
     def test_a_push_that_waited_over_a_day_is_dropped(self):
-        self.record([item("t1aaaa", "offer")], Pushes(ok=False))
+        self.record([item("t1aaaa", "question"), item("t2aaaa", "offer")], Pushes(ok=False))
         pushes = Pushes()
         self.record([], pushes, now=NOW + timedelta(hours=25))
-        self.assertEqual(pushes, [])
+        self.assertEqual([p[0] for p in pushes], ["Action needed: Acme"])  # a step only the user can do is never dropped
 
     def test_handled_lists_each_threads_messages_from_the_last_week(self):
         self.record([item("t1aaaa", "skip", None), item("t2aaaa", "question")], Pushes(), now=NOW - timedelta(days=8))
@@ -123,7 +214,7 @@ class RecordTest(unittest.TestCase):
         self.record([], Pushes(ok=False), now=later)
         st = fu.status(self.c, later)
         self.assertEqual(st, {"last_run_at": db.iso(later), "handled_24h": 3, "drafts_24h": 1, "replies_sent_24h": 0, "actions_24h": 1,
-                              "pushed_24h": 0, "pending": 2})
+                              "pushed_24h": 0, "pending": 2, "requests_open": 1, "requests_expired_7d": 0})
 
 
 class FollowupsApiTest(unittest.TestCase):
@@ -136,7 +227,7 @@ class FollowupsApiTest(unittest.TestCase):
         db.init_schema(conn)
         conn.close()
         self.pushes = Pushes()
-        self.srv = make_server(str(path), self.FULL, 0, batch_token=self.BATCH, push=self.pushes)
+        self.srv = make_server(str(path), self.FULL, 0, batch_token=self.BATCH, public_url="https://watcher.example", push=self.pushes)
         Thread(target=self.srv.serve_forever, daemon=True).start()
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
 
@@ -162,6 +253,17 @@ class FollowupsApiTest(unittest.TestCase):
         self.assertEqual((code, json.loads(body)["handled"]), (200, {}))
         self.assertEqual(self.call("GET", "/v1/status", self.BATCH)[0], 401)
         self.assertEqual(self.call("GET", "/v1/followups", self.FULL)[0], 200)
+
+    def test_the_done_link_needs_no_sign_in_and_only_the_button_closes_it(self):
+        self.call("PUT", "/v1/followups", self.BATCH, json.dumps({"items": [item("t1aaaa", "task")]}).encode())
+        still_open = lambda: json.loads(self.call("GET", "/v1/followups", self.BATCH)[1])["open"]
+        path = "/done/" + self.pushes[0][1].rsplit("/done/", 1)[1]
+        self.assertEqual(self.call("GET", path)[0], 200)
+        self.assertEqual(len(still_open()), 1)  # a mail scanner that opens the link changes nothing
+        self.assertEqual(self.call("POST", "/done/" + "x" * 32, body=b"")[0], 404)
+        self.assertEqual(self.call("POST", "/v1/followups", body=b"")[0], 404)
+        self.assertEqual(self.call("POST", path, body=b"")[0], 200)
+        self.assertEqual(still_open(), [])
 
     def test_put_records_pushes_and_shows_on_status(self):
         body = json.dumps({"items": [item("t1aaaa", "interview")]}).encode()

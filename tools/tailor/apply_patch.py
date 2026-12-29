@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent.parent))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "render"))
 import bank as bank_mod  # noqa: E402
@@ -25,8 +26,9 @@ import check  # noqa: E402
 import draft as draft_mod  # noqa: E402
 import fill as fill_mod  # noqa: E402
 import keywords  # noqa: E402
+from watcher.followups import STEPS  # noqa: E402
 
-FIELDS = {"rewordings", "skills", "notes", "verdict"}
+FIELDS = {"rewordings", "skills", "notes", "verdict", "asks"}
 # The fit verdict, as the skill writes it in notes.md: apply, stretch or skip, a colon, then the reason.
 VERDICT = re.compile(r"^(apply|stretch|skip)\s*[:\-–—]\s*\S.{3,}$", re.I)
 FILES = ("resume.yaml", "resume.pdf", "resume.html", "profile.json", "notes.md", "draft.json", "brief.md", "check.txt")
@@ -142,6 +144,9 @@ def validate(patch, dj, bank, vocab):
     notes = patch.get("notes") or []
     if not isinstance(notes, list) or not all(isinstance(x, str) for x in notes):
         errs.append("notes must be a list of strings")
+    asks = patch.get("asks") or []
+    if not isinstance(asks, list) or not all(isinstance(a, str) and a in STEPS for a in asks):
+        errs.append(f"asks must be a list of {', '.join(STEPS)}")
     return errs
 
 
@@ -192,7 +197,10 @@ def apply_patch(folder, patch, bank, vocab, pages=None, build=None, run_check=No
         doc = _prefill_doc(current, dj, bank, patch.get("rewordings") or [])
         if patch.get("skills"):
             doc["skills"] = patch["skills"]
-        filled, left = fill_mod.fill(doc, pages or fill_mod.render_pages)
+        # The draft's scores, under each bullet's final wording: without them the newest roles fill the page first.
+        reworded = {str(r["id"]): str(r["text"]).strip() for r in patch.get("rewordings") or []}
+        scores = {reworded.get(p["entry_id"], p["text"]): p["score"] for p in dj["picks"] if "score" in p}
+        filled, left = fill_mod.fill(doc, pages or fill_mod.render_pages, scores)
         (folder / "resume.yaml").write_text(yaml.safe_dump(filled, sort_keys=False, allow_unicode=True, width=1000))
         ok, out, trimmed = (build or draft_mod._run_build)(folder)
         if not ok:
@@ -206,6 +214,7 @@ def apply_patch(folder, patch, bank, vocab, pages=None, build=None, run_check=No
         lines = ["", "## Patch", f"- Rewordings: {', '.join(new_text) or 'none'}"]
         lines += [f"- LEFT OUT after the patch: {t}" for t in left] + [f"- TRIMMED after the patch: {t}" for t in trimmed]
         lines += [f"- Check: {n}" for n in patch.get("notes") or []]
+        lines += [f"- Left for the user: {STEPS[a]}" for a in patch.get("asks") or []]
         notes = with_verdict((folder / "notes.md").read_text(), _verdict(patch))
         (folder / "notes.md").write_text(notes.rstrip("\n") + "\n" + "\n".join(lines) + "\n")
         (folder / "draft.json").write_text(json.dumps(dj, indent=1))

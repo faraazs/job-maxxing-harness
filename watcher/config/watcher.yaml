@@ -70,6 +70,9 @@ email_digest: true
 # Replies the follow-up routine may send to real hiring companies a day (PUT /v1/mail/send). 0 keeps it to drafts
 # only. Sending is the person's call: the setup skill asks before raising it (15 is a sensible cap).
 reply_daily_cap: 0
+# The watcher's own public address (https://...), for the "mark it done" link in emails about an employer's request.
+# Blank: the reminders still come, without the link.
+public_url:
 
 # Job sources beyond the polled company boards.
 feeds:

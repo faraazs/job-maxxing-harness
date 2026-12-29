@@ -54,6 +54,7 @@ class Config:
     email_summary: bool = True  # false: no summary email; only urgent alerts are emailed
     email_digest: bool = True  # false: no daily digest email
     reply_daily_cap: int = 0  # 0: drafts only; replies the follow-up routine may send a day (tz), both mailboxes (PUT /v1/mail/send)
+    public_url: str | None = None  # this service's own address, for the "mark it done" link in request emails
     tsenta_token_path: Path = Path("/data/tsenta.json")
     feeds: dict | None = None  # Tsenta feed and LinkedIn search (watcher/feeds.py, watcher/linkedin.py)
 

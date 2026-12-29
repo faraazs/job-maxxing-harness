@@ -154,6 +154,22 @@ class SummaryOffTest(unittest.TestCase):
 
 
 class SchedulerAlertsTest(unittest.TestCase):
+    def test_urgent_goes_out_with_the_summary_off_and_a_refused_one_is_kept(self):
+        from watcher import main
+        from watcher.config import load_config
+        g = Recorder()
+        a = main._Alerts(load_config(env={}), g, 10800)
+        self.assertTrue(a.urgent("An application needs you", "x"))
+        g.ok = False
+        self.assertFalse(a.urgent("Tsenta sign-in expired", "y"))
+        a.flush()  # refused again: wait ten minutes
+        n = len(g.sent)
+        a.flush()
+        self.assertEqual(len(g.sent), n)
+        g.ok, a.retry_at = True, 0
+        a.flush()
+        self.assertEqual((g.sent[-1][0], a.unsent), ("Tsenta sign-in expired", []))
+
     def test_email_mode_batches_notes_and_errors(self):
         from watcher import main
         from watcher.config import load_config

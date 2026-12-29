@@ -47,6 +47,13 @@ class RoleBulletsTest(unittest.TestCase):
         doc = {"experience": [{"company": "Lead Co", "bullets": list("abcd")}, {"company": "Other Co", "bullets": list("xy")}]}
         self.assertEqual([build.trim_one(doc, LIMITS) for _ in range(3)], ["y", "d", "c"])
 
+    def test_a_lane_can_have_its_own_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "role-bullets.yaml"
+            f.write_text("roles:\n  - company: Fernhill Software\n    min: 3\n    max: 4\n    lanes:\n      B: {min: 6, max: 6}\n")
+            got = [build.role_bullets(f, lane)["Fernhill Software"] for lane in ("B", "A", None)]
+        self.assertEqual(got, [(6, 6), (3, 4), (3, 4)])
+
     def test_reads_the_file_and_works_without_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "role-bullets.yaml"

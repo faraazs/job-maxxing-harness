@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from watcher import db, pay_estimate, watchlist
+from watcher.followups import STEPS
 from watcher.fit import counts_as_apply, fit_score, lane_match, parse_verdict, posting_flags
 from watcher.geo import best_key, effective_workplace
 from watcher.interview import interview_signal
@@ -136,7 +137,10 @@ def _decode_result(raw):
             return None, f"{name} is not base64"
     if r.get("engine") is not None and r["engine"] not in RESULT_ENGINES:
         return None, "engine must be one of " + ", ".join(RESULT_ENGINES)
-    return {"state": r["state"], "coverage": cov, "notes": notes, "files": out, "engine": r.get("engine")}, None
+    asks = r.get("asks") or []
+    if not (isinstance(asks, list) and all(isinstance(a, str) and a in STEPS for a in asks)):
+        return None, "asks must be a list of " + ", ".join(STEPS)
+    return {"asks": asks, "state": r["state"], "coverage": cov, "notes": notes, "files": out, "engine": r.get("engine")}, None
 
 
 def _write_files(files_dir, slug, files):
@@ -186,8 +190,8 @@ def save_result(conn, bid, slug, res, now, files_dir):
     _write_files(files_dir, slug, res["files"])
     m, t = res["coverage"] or (None, None)
     conn.execute("UPDATE tailor_jobs SET state = ?, coverage_m = ?, coverage_t = ?, fit = ?, flags = ?, notes = ?, "
-                 "engine = COALESCE(?, engine), verdict = ?, updated_at = ? WHERE key = ?",
-                 (res["state"], m, t, fit, json.dumps(flags), json.dumps(res["notes"]), res["engine"], verdict, db.iso(now),
+                 "engine = COALESCE(?, engine), verdict = ?, asks = ?, updated_at = ? WHERE key = ?",
+                 (res["state"], m, t, fit, json.dumps(flags), json.dumps(res["notes"]), res["engine"], verdict, json.dumps(res.get("asks") or []), db.iso(now),
                   job["key"]))
     if not conn.execute("SELECT 1 FROM tailor_jobs WHERE batch_id = ? AND state = 'in_batch' LIMIT 1", (bid,)).fetchone():
         conn.execute("UPDATE batches SET state = 'complete' WHERE id = ? AND state IN ('fired', 'created')", (bid,))
@@ -423,9 +427,21 @@ stops sending email and stops reading or drafting.</p>
 """
 
 
+_DONE_PATH = re.compile(r"^/done/([A-Za-z0-9_-]{20,64})$")
+_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>job watcher</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:30rem;margin:4rem auto;padding:0 1.25rem;color:#222}
+button{font:inherit;padding:.75rem 1.25rem;border:0;border-radius:.5rem;background:#1a56db;color:#fff}</style>
+</head><body>%s</body></html>
+"""
+DONE_ASK = _PAGE % "<p>Stop the reminders for this request?</p><form method=\"post\"><button>Mark it done</button></form>"
+DONE_OK = _PAGE % "<p>Marked done. You won't get more reminders for it.</p>"
+
+
 def make_server(db_path, token, port, batch_token=None, files_dir="/data/applications", policy="required_only",
                 master_path=None, push=None, appmail=None, mainmail=None, reply_cap=15, tz="America/Chicago",
-                intro_messages=False):
+                intro_messages=False, public_url=None):
     """push(title, body, priority) -> bool sends a phone push; without one, follow-up pushes wait as pending.
     appmail is the application mailbox (watcher/appmail.py), or None when it isn't set up (its routes answer 503).
     mainmail is the main Gmail (mail.Gmail), which PUT /v1/mail/send replies from; reply_cap is its daily brake."""
@@ -515,6 +531,8 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                 return self._send(200, "ok")
             if self.path.split("?")[0] in ("/", "/privacy"):
                 return self._send(200, PRIVACY_HTML, "text/html; charset=utf-8")
+            if _DONE_PATH.match(self.path):  # opening the link changes nothing: mail scanners open links too
+                return self._send(200, DONE_ASK, "text/html; charset=utf-8")
             if not _auth(self.headers, self.path, token, batch_token):
                 return self._unauthorized("GET")
             if self.path == "/v1/status":
@@ -610,6 +628,20 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                 return
             return self._send(404, "not found")
 
+        def do_POST(self):
+            """The button on a request's done page, the only POST. The random token in the path is its key."""
+            from watcher import followups
+            self.close_connection = True  # any body is left unread
+            m = _DONE_PATH.match(self.path)
+            if not m:
+                return self._send(404, "not found")
+            conn = db.connect(db_path)
+            try:
+                ok = followups.mark_done(conn, datetime.now(timezone.utc), m.group(1))
+            finally:
+                conn.close()
+            return self._send(200, DONE_OK, "text/html; charset=utf-8") if ok else self._send(404, "not found")
+
         def do_PUT(self):
             if not _auth(self.headers, self.path, token, batch_token):
                 self.close_connection = True
@@ -630,7 +662,7 @@ def make_server(db_path, token, port, batch_token=None, files_dir="/data/applica
                     return self._send(400, why)
                 conn = db.connect(db_path)
                 try:
-                    return self._json(200, followups.record(conn, datetime.now(timezone.utc), items, push))
+                    return self._json(200, followups.record(conn, datetime.now(timezone.utc), items, push, public_url))
                 finally:
                     conn.close()
             if self.path == "/v1/appmail/drafts":

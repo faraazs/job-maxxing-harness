@@ -39,7 +39,7 @@ def worth(m):
     if cat in KINDS:
         return KINDS[cat], "high"
     if m.get("needsReply") and cat not in NEVER:
-        return "Needs a reply", "default"
+        return "Needs a reply", "high"
     return None
 
 

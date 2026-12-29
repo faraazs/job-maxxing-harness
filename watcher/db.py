@@ -84,7 +84,7 @@ def connect(path):
 
 
 # Columns added after a table first shipped: CREATE TABLE IF NOT EXISTS leaves an old table as it was.
-ADDED_COLUMNS = [("tailor_jobs", "verdict", "TEXT"), ("boards", "open_jobs", "INTEGER")]
+ADDED_COLUMNS = [("tailor_jobs", "verdict", "TEXT"), ("tailor_jobs", "asks", "TEXT"), ("boards", "open_jobs", "INTEGER")]
 
 
 def init_schema(conn):

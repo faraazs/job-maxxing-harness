@@ -1,0 +1,10 @@
+# Reviewed résumé bullets for true, strong facts in profile/master-resume.md that no base résumé carries. The draft
+# engine reads them like base bullets: each must trace to that role's master lines, and `lanes` says where it fits.
+# Add one here when a good fact never reaches a page. Same company, title and dates as the master.
+experience:
+  - company: Fernhill Software
+    title: Senior Implementation Engineer
+    dates: Mar 2023 – Present
+    bullets:
+      - text: Wrote a Python migration toolkit that maps, validates and loads employee records from CSV exports, with a dry-run report the customer signs off before load.
+        lanes: [A, B]
