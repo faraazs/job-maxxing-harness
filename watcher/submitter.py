@@ -10,7 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from watcher import db, intro, rules, tsenta_auth
+from watcher import db, followups, intro, rules, tsenta_auth
 from watcher.submit import SubmitResult, submit_application
 from watcher.fit import WOULD_APPLY, no_verdict, would_apply
 from watcher.text import norm
@@ -559,6 +559,15 @@ def step(conn, now, cfg, env, client, alert, files_dir, submit=submit_applicatio
     return key
 
 
+def _track_asks(conn, now, job):
+    """Put the extra steps this posting asked for on the open-requests list. The send went, so nothing here may raise."""
+    try:
+        r = conn.execute("SELECT asks FROM tailor_jobs WHERE key = ?", (job["key"],)).fetchone()
+        followups.add_steps(conn, now, job["key"], job["company"], job["title"], job["url"], json.loads((r and r["asks"]) or "[]"))
+    except Exception as e:
+        log.warning("submit %s: extra steps not tracked: %s", job["key"], type(e).__name__)
+
+
 def _apply_result(conn, now, cfg, client, alert, job, r, attempts):
     key = job["key"]
     log.info("submit %s: %s", key, r.status)
@@ -575,6 +584,7 @@ def _apply_result(conn, now, cfg, client, alert, job, r, attempts):
               status_at=db.iso(now), **({"detail": r.detail[:300]} if no_id else {}))
         _record(conn, job, now, "submitted", r.tracking_url)
         db.kv_set(conn, STREAK_KEY, "0")
+        _track_asks(conn, now, job)
     elif r.status == "already":
         _save(conn, key, state="already", detail=r.detail[:300])
         _record(conn, job, now, "already", None)

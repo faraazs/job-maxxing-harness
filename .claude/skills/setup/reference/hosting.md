@@ -22,7 +22,7 @@ Generate two tokens and keep them out of the chat log: have the person run `pyth
 3. Add a volume mounted at `/data` (`railway volume add --mount-path /data`).
 4. Set the variables (`railway variables --set NAME=value`; for `TSENTA_TOKENS` use `--set-from-stdin`).
 5. Connect the GitHub repo in the service's settings so a push to `main` deploys, or run `railway up`. `railway.json` already sets the start command and the `/health` check.
-6. Generate a public domain (`railway domain`) and note it: it is `WATCHER_URL` for the tailoring runner.
+6. Generate a public domain (`railway domain`) and note it: it is `WATCHER_URL` for the tailoring runner. Set `public_url` in `watcher/config/watcher.yaml` to it too, with `https://` in front, so emails about an employer's request carry a "mark it done" link.
 
 ## Fly.io
 

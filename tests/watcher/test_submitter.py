@@ -332,6 +332,15 @@ class StepTest(Fixture, unittest.TestCase):
         self.step(cfg=dataclasses.replace(STEP_CFG, intro_messages=True))
         self.assertEqual((self.submit.calls, self.row(k)["reason"]), ([], "intro_missing"))
 
+    def test_the_postings_extra_steps_are_tracked_only_once_the_send_went(self):
+        k = self.job()
+        self.c.execute("UPDATE tailor_jobs SET asks = '[\"email_person\"]' WHERE key = ?", (k,))
+        self.step()
+        self.assertEqual(self.row(k)["state"], "submitted")
+        rows = self.c.execute("SELECT kind, company, note FROM followups").fetchall()
+        self.assertEqual([r["kind"] for r in rows], ["posting_step"])
+        self.assertIn("in your own words", rows[0]["note"])
+
     def test_both_switches_means_dry_run(self):
         k = self.job()
         self.step(env={**LIVE, **DRY})

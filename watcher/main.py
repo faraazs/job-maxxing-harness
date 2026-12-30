@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from watcher import db, discovered, notify, size as company_size, watchlist
-from watcher import inbox_alerts, mail, submitter, tailor_queue, tsenta_auth
+from watcher import followups, inbox_alerts, mail, submitter, tailor_queue, tsenta_auth
 from watcher.tsenta import TokenStore, TsentaClient
 from watcher.api import make_server
 from watcher.config import load_config
@@ -229,12 +229,16 @@ def _scheduler(cfg, queue, heartbeat, stop):
                 log.info("nightly sweep queued %d boards; demoted %d stale boards", n, demoted)
             elif discovered.take_pending(conn):  # the discovery routine sent new boards: sweep them now, not at 2 AM
                 log.info("discovered boards: sweep queued %d boards", queue_sweep(conn, queue, now))
-            tailor_queue.step(conn, now, cfg, os.environ, alert=lambda t, b: out.alert(t, b))
+            tailor_queue.step(conn, now, cfg, os.environ, alert=out.urgent)
         except Exception:
             log.exception("scheduler step failed")
-        submitter.submit_tick(conn, now, cfg, os.environ, lambda: _tsenta_client(cfg), lambda t, b: out.alert(t, b),
+        submitter.submit_tick(conn, now, cfg, os.environ, lambda: _tsenta_client(cfg), out.urgent,
                               os.environ.get("WATCHER_FILES", "/data/applications"),  # never raises
                               note=lambda t, b, u=None: out.note(t, b, u))
+        try:  # reminders for employer requests that are still open
+            followups.remind_tick(conn, now, lambda t, b, p: out.alert(t, b, priority=p), cfg.public_url)
+        except Exception:
+            log.exception("request reminders failed")
         try:
             out.flush()
         except Exception:
@@ -261,6 +265,15 @@ class _Alerts:
         self.box = mail.Outbox(gmail, every_s=every_s, summary=getattr(cfg, "email_summary", True)) if gmail else None
         self.notes = None if gmail else notify.Batcher(cfg.ntfy_topic)
         self.topic = cfg.ntfy_topic
+        self.unsent = []  # urgent alerts the mail service refused, tried again on flush
+
+    def urgent(self, title, body):
+        """Something that needs the user or stopped the sends: out at once, whatever the summary settings say. Its
+        callers claim an alert once and never repeat it, so one that fails is kept here and tried again."""
+        ok = self.alert(title, body, priority="high")
+        if not ok:
+            self.unsent.append((title, body))
+        return ok
 
     def alert(self, title, body, url=None, priority="default"):
         if self.box:
@@ -276,6 +289,11 @@ class _Alerts:
         return self.box.now(title, body) if self.box else notify.push(self.topic, title, body)
 
     def flush(self):
+        while self.unsent and time.monotonic() >= getattr(self, "retry_at", 0):
+            if not self.alert(*self.unsent[0], priority="high"):
+                self.retry_at = time.monotonic() + 600
+                break
+            self.unsent.pop(0)
         return self.box.flush() if self.box else self.notes.flush()
 
 
@@ -306,6 +324,8 @@ def run(cfg=None):
     log.info("alerts by %s", "email" if notify.EMAIL else "webhook" if os.environ.get("ALERT_WEBHOOK_URL") else "ntfy" if cfg.ntfy_topic else "nothing (no alert channel set)")
     conn = db.connect(cfg.db_path)
     db.init_schema(conn)
+    followups.TZ = ZoneInfo(cfg.tz)
+    followups._ensure(conn)  # its new columns exist before the API and the scheduler both use them
     log.info("seeded %d active boards", watchlist.seed_active(conn))
     discovered.load_sizes(conn)
     watchlist.ensure_reach(conn, cfg, datetime.now(timezone.utc))
@@ -320,7 +340,7 @@ def run(cfg=None):
     srv = make_server(str(cfg.db_path), cfg.api_token, int(os.environ.get("PORT", "8080")), batch_token=cfg.batch_token,
                       files_dir=os.environ.get("WATCHER_FILES", "/data/applications"), policy=cfg.cover_letter,
                       intro_messages=cfg.intro_messages, master_path=cfg.master_path, appmail=_appmail(os.environ), mainmail=notify.EMAIL,
-                      reply_cap=cfg.reply_daily_cap, tz=cfg.tz,
+                      reply_cap=cfg.reply_daily_cap, tz=cfg.tz, public_url=cfg.public_url,
                       push=lambda t, b, p: (notify.EMAIL.send(t, b) if notify.EMAIL else
                                             notify.push(cfg.ntfy_topic, t, b, priority=p)))
     log.info("status API on :%s", srv.server_address[1])

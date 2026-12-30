@@ -41,6 +41,20 @@ class ApplyPatchTest(unittest.TestCase):
         return self.ap.apply_patch(self.folder, patch, self.bank, VOCAB, pages=pages or fake_pages(14), build=fake_build,
                                    run_check=lambda f: (check_ok, "RESULT: PASS" if check_ok else "FAIL lint: x\nRESULT: FAIL"))
 
+    def test_the_refill_keeps_the_drafts_order(self):
+        """2026-12-29: the refill had no scores, so the newest roles' weaker bullets pushed out better matches."""
+        before = {p["entry_id"] for p in self.on_page}
+        for patch in ({}, {"rewordings": [{"id": self.on_page[-1]["entry_id"], "text": self.on_page[-1]["text"]}]}):
+            r = self.apply(patch)
+            self.assertTrue(r.ok, r.errors)
+            after = {p["entry_id"] for p in json.loads((self.folder / "draft.json").read_text())["picks"] if p["filled"]}
+            self.assertEqual(after, before)
+
+    def test_asks_are_known_kinds_and_land_in_the_notes(self):
+        self.assertFalse(self.apply({"asks": ["call_them"]}).ok)
+        self.assertTrue(self.apply({"asks": ["extra_form"]}).ok)
+        self.assertIn("- Left for the user: The posting asks applicants to fill in a second form.", (self.folder / "notes.md").read_text())
+
     def test_missing_verdict_rejected(self):
         r = self.apply({}, verdict=None)
         self.assertFalse(r.ok)

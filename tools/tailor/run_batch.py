@@ -40,6 +40,7 @@ import check  # noqa: E402
 import client  # noqa: E402
 import keywords  # noqa: E402
 from watcher import places  # noqa: E402
+from watcher.followups import STEPS  # noqa: E402
 from watcher.interview import interview_signal  # noqa: E402
 from watcher.keys import SLUG_RE  # noqa: E402
 from watcher.fit import verdict_line  # noqa: E402
@@ -83,6 +84,25 @@ def _pay(rng):
     return _money(rng.lo) + " – " + _money(rng.hi) + (f" ({rng.label})" if rng.label else "")
 
 
+def draft_questions(questions):
+    from draft import written_questions
+    return written_questions(questions)
+
+
+def _asks(folder):
+    """The extra steps the tailor left for the user: `asks` in patch.yaml, or asks.txt, one kind a line. Unknown
+    words are dropped, so a slip here never costs the application."""
+    import yaml
+    found = []
+    try:
+        found += (yaml.safe_load((folder / "patch.yaml").read_text()) or {}).get("asks") or []
+    except (OSError, yaml.YAMLError, AttributeError):
+        pass
+    if (folder / "asks.txt").exists():
+        found += (folder / "asks.txt").read_text().split()
+    return [a for a in dict.fromkeys(str(a) for a in found) if a in STEPS]
+
+
 def posting_md(job):
     rng = pay_range(job)
     pub = _published(job)
@@ -95,6 +115,8 @@ def posting_md(job):
         f"- **Workplace type:** {job.get('workplace') or 'not stated'}",
         f"- **Published:** {pub.date().isoformat() if pub else 'not shown'}",
         f"- **Structured comp:** {json.dumps(job['comp']) if job.get('comp') else 'none'}",
+        *(["", "## Application questions", "", *(f"- {q}" for q in draft_questions(job.get("questions")))]
+          if draft_questions(job.get("questions")) else []),
         "", "## Posting text", "", job.get("text") or "", ""])
 
 
@@ -235,7 +257,7 @@ def prepare(bid, root, base, now=None):
         (folder / "posting.md").write_text(posting_md(job))
         loc = location_line(job.get("loc_key"), job.get("workplace"))
         rng = pay_range(job)
-        meta = {k: job.get(k) for k in ("key", "slug", "company", "title", "url", "location", "workplace", "published", "lane", "letter", "intro")}
+        meta = {k: job.get(k) for k in ("key", "slug", "company", "title", "url", "location", "workplace", "published", "lane", "letter", "intro", "questions")}
         meta.update(batch=bid, work_mode=loc[0] if loc else None, location_line=loc[1] if loc else None,
                     salary_max=salary_answer(rng.hi, job.get("text")) if rng else None, no_posted_range=rng is None)
         est = job.get("pay_estimate") if rng is None else None
@@ -312,7 +334,7 @@ def _deliver(base, bid, slug, folder, js, state, engine=None, notes=None):
     js["result"] = pend["state"]
     cov = vocab_coverage(folder) if pend["state"] == "done" else None
     payload = {"state": pend["state"], "coverage": list(cov) if cov else None, "notes": pend["notes"],
-               "files": _files(folder), "engine": pend["engine"]}
+               "files": _files(folder), "engine": pend["engine"], "asks": _asks(folder)}
     try:
         client.put_result(base, bid, slug, payload)
     except urllib.error.HTTPError as e:
@@ -395,6 +417,7 @@ def _finish_patch(base, bid, slug, folder, js, holder):
                  js.get("notes", []) + ["patch_failed"])
         return
     js.update(mode="skill", engine="draft_to_skill", attempts=0, notes=js.get("notes", []) + ["patch_failed"])
+    (folder / "asks.txt").write_text("\n".join(_asks(folder)) + "\n")  # what the patch found outlives it
     for n in ("resume.yaml", "resume.pdf", "resume.html", "profile.json", "draft.json", "brief.md", "patch.yaml"):
         (folder / n).unlink(missing_ok=True)
     if (folder / SKELETON).exists():

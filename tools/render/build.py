@@ -184,19 +184,24 @@ def page_count(pdf_path):
     return int(m.group(1)) if m else -1
 
 
-def role_bullets(path=None):
-    """{company: (min, max)} from profile/role-bullets.yaml, in file order; max is None when not set. {} without the file."""
+def role_bullets(path=None, lane=None):
+    """{company: (min, max)} from profile/role-bullets.yaml, in file order; max is None when not set. {} without the file.
+    A role's `lanes:` entry for this lane replaces its usual min and max."""
     path = Path(path or ROLE_BULLETS)
     if not path.exists():
         return {}
     rows = (yaml.safe_load(path.read_text()) or {}).get("roles") or []
-    return {r["company"]: (int(r.get("min") or 0), int(r["max"]) if r.get("max") else None) for r in rows}
+    out = {}
+    for r in rows:
+        n = {**r, **((r.get("lanes") or {}).get(lane) or {})}
+        out[r["company"]] = (int(n.get("min") or 0), int(n["max"]) if n.get("max") else None)
+    return out
 
 
 def trim_one(doc, limits=None):
     """Remove the lowest-value bullet. Returns its text, or None if nothing can go.
     A role at its min (role_bullets) gives one up only when no other role can."""
-    limits = role_bullets() if limits is None else limits
+    limits = role_bullets(lane=(doc.get("meta") or {}).get("lane")) if limits is None else limits
     return _trim(doc, limits) or (_trim(doc, {}) if limits else None)
 
 

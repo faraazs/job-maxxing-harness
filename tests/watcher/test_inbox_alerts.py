@@ -84,7 +84,7 @@ class InboxAlertsTest(unittest.TestCase):
                          msg(5, "INTERVIEW", NOW - timedelta(hours=1), direction="OUTBOUND")])
         pushes = Pushes()
         self.tick(client, pushes)
-        self.assertEqual(pushes, [("Needs a reply: Acme", "Email in the Tsenta inbox · needs a reply", "default")])
+        self.assertEqual(pushes, [("Needs a reply: Acme", "Email in the Tsenta inbox · needs a reply", "high")])
 
     def test_no_subject_snippet_address_or_sender_name_in_pushes_or_logs(self):
         client = Client([msg(1, "INTERVIEW", NOW - timedelta(hours=1), needs_reply=True)])
